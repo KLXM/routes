@@ -14,7 +14,7 @@ use function count;
 use function sprintf;
 
 /** @internal */
-#[AsCommand(name: 'routing:rebuild', description: 'Berechnet die Adressen der Seiten und Quellen neu (Cache inklusive)')]
+#[AsCommand(name: 'routes:rebuild', description: 'Berechnet die Adressen der Seiten und Quellen neu (Cache inklusive)')]
 final class RoutesRebuildCommand extends AbstractCommand
 {
     public function __invoke(SymfonyStyle $io, #[Option(description: 'Nur diese Quelle (Kennung)')] string $source = ''): int

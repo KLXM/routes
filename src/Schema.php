@@ -11,7 +11,7 @@ use Redaxo\Core\Database\Table;
  */
 final class Schema
 {
-    public const array TABLES = [Sites::TABLE, Sites::DOMAIN_TABLE, Routes::TABLE, Routes::ENTRY_TABLE, Pages::TABLE, Redirects::TABLE, Redirects::TABLE_404, IndexNow::TABLE];
+    public const array TABLES = [Sites::TABLE, Sites::DOMAIN_TABLE, Routes::TABLE, Routes::ENTRY_TABLE, Pages::TABLE, Redirects::TABLE, Redirects::TABLE_404, IndexNow::TABLE, ProfileSource::TABLE];
 
     public static function install(): void
     {
@@ -119,6 +119,14 @@ final class Schema
             ->ensureColumn(new Column('host', 'varchar(191)'))
             ->ensureColumn(new Column('queued', 'datetime'))
             ->setPrimaryKey(['url_hash'])
+            ->ensure();
+        Table::get(ProfileSource::TABLE)
+            ->ensureColumn(new Column('key', 'varchar(64)'))
+            ->ensureColumn(new Column('label', 'varchar(191)'))
+            ->ensureColumn(new Column('config', 'mediumtext'))
+            ->ensureColumn(new Column('active', 'tinyint(1)', false, '1'))
+            ->ensureColumn(new Column('prio', 'int(10)', false, '0'))
+            ->setPrimaryKey(['key'])
             ->ensure();
         Routes::rebuild(true);
     }

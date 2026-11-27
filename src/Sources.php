@@ -30,6 +30,9 @@ final class Sources
             return self::$all;
         }
         $all = [];
+        foreach (ProfileSource::all() as $p) {
+            $all[$p->key()] = $p;   // profiles of the interface – classes with the same key win
+        }
         try {
             foreach (ClassDiscovery::getInstance()->discoverByAttribute(AsRouteSource::class, RouteSource::class) as $class => $_) {
                 $s = new $class();
@@ -43,6 +46,11 @@ final class Sources
         }
 
         return self::$all = $all;
+    }
+
+    public static function reset(): void
+    {
+        self::$all = null;
     }
 
     public static function get(string $key): ?RouteSource

@@ -12,29 +12,29 @@ auch per Klasse konfigurierbar sein, das Backend ist optional. Das URL-AddOn „
 - [x] Pages (SEO je Seite: Titel, Beschreibung, Bild, Robots, Canonical, Weiterleitung, Sitemap, Seitentyp)
 - [x] Redirects: Website, Codes 301/302/303/307/308/410, Keep-Query, Ketten auflösen, Schleifen ablehnen, `#[AsRedirects]`, Test, CSV
 - [x] Shortlinks je Website
-- [ ] Sitemap je Host, Robots je Website (KI-Crawler, gesperrt, Vorschau), Llms (llms.txt, llms-full.txt)
-- [ ] Head: Titel-Vorlage, Robots `max-image-preview:large`, hreflang nur bei Selbst-Canonical, Markdown-Link, @graph (Organization, WebSite, WebPage, BreadcrumbList)
-- [ ] Markdown-Fassung (Output-Filter, `<main>` → Markdown), `Accept: text/markdown`
-- [ ] Schema/Install (Tabellen rex_routes_*), RoutesAddon, Rechte routes[seo|redirects|sites]
-- [ ] Kurze Media-Manager-Adressen `/media/{typ}/{datei}`
-- [ ] IndexNow (Schlüssel, Warteschlange, Cronjob, Befehl)
+- [x] Sitemap je Host, Robots je Website (KI-Crawler, gesperrt, Vorschau), Llms (llms.txt, llms-full.txt)
+- [x] Head: Titel-Vorlage, Robots `max-image-preview:large`, hreflang nur bei Selbst-Canonical, Markdown-Link, @graph (Organization, WebSite, WebPage, BreadcrumbList)
+- [x] Markdown-Fassung (Output-Filter, `<main>` → Markdown), `Accept: text/markdown`
+- [x] Schema/Install (Tabellen rex_routes_*), RoutesAddon, Rechte routes[seo|redirects|sites]
+- [x] Kurze Media-Manager-Adressen `/media/{typ}/{datei}`
+- [x] IndexNow (Schlüssel, Warteschlange, Cronjob, Befehl)
 - [ ] Prüfung (`routes:check`, Seite)
 
 ## Quellen („URL-AddOn in seine Schranken verweisen“)
 Bedingungen je Tabelle, per Klasse **und** als Profil im Backend:
-- [ ] `#[Where('status', 1)]` (mehrfach, Operatoren, Platzhalter {now} {today} {lang} {site})
-- [ ] `#[Published(from:, until:)]` Veröffentlichungsdatum/-zeitraum, zur Laufzeit geprüft (valid_from/valid_until im Eintrag)
-- [ ] Adress-Muster mit Relationen `#[Join]`, `{category.name}/{title}-{id}`, Spalten je Sprache `title_{lang}`
-- [ ] Seite je Datensatz (Spalte), Website je Datensatz
-- [ ] Zusatzpfade `#[SubPath('ical', param: 'format')]` (`Routes::findSubPath`)
-- [ ] noindex-, Canonical-, Sitemap-Spalte; Meta-Spalten
-- [ ] Profile im Backend (Tabelle rex_routes_profile → ProfileSource)
+- [x] `#[Where('status', 1)]` (mehrfach, Operatoren, Platzhalter {now} {today} {lang} {site})
+- [x] `#[Published(from:, until:)]` Veröffentlichungsdatum/-zeitraum, zur Laufzeit geprüft (valid_from/valid_until im Eintrag)
+- [x] Adress-Muster mit Relationen `#[Join]`, `{category.name}/{title}-{id}`, Spalten je Sprache `title_{lang}`
+- [x] Seite je Datensatz (Spalte), Website je Datensatz
+- [x] Zusatzpfade `#[SubPath('ical', param: 'format')]` (`Routes::findSubPath`)
+- [x] noindex-, Canonical-, Sitemap-Spalte; Meta-Spalten
+- [x] Profile im Backend (Tabelle rex_routes_profile → ProfileSource)
 - [ ] Aus FOR virtual_urls: mehrere Einhängepunkte je Tabelle `#[Mount(page:, site:, segment:)]` (Canonical → erster), Modus ohne Speicherung (Lookup per Slug-Spalte, für sehr große Tabellen), mehrsprachige JSON-Felder (yform_lang_fields), Slug-Feldtyp/Generator. Bewusst nicht: Trigger beliebig im Pfad (Duplicate Content).
 
 ## Aus yrewrite_scheme (Thomas: „checke auch yrewrite_scheme“)
 - [x] SlugRules je Sprache: Unicode-Adressen (ru, zh …), Ersetzungen (& → und/and, + → plus)
 - [x] Flaches Schema je Website (`flat`)
-- [ ] Kategorien überspringen (`skipCategories` 1 = leerer Startartikel, 2 = immer) in Routes::rebuild/Router::url
+- [x] Kategorien überspringen (`skipCategories` 1 = leerer Startartikel, 2 = immer) in Routes::rebuild/Router::url
 
 ## Domains / Anmeldung
 - [ ] SSO über alle Domains (Port von FOR domain_sso aus ~/redaxo_instances/wellings/project/src/addons/domain_sso: Einmal-Tickets, Kette über Top-Level-Redirects, Logout überall)

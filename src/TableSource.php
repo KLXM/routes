@@ -2,84 +2,117 @@
 
 namespace Klxm\Routes;
 
-use Klxm\Routes\Attribute\Description;
-use Klxm\Routes\Attribute\FromTable;
-use Klxm\Routes\Attribute\Image;
 use Klxm\Routes\Attribute\MetaColumn;
-use Klxm\Routes\Attribute\Modified;
 use Klxm\Routes\Attribute\Slug;
-use Klxm\Routes\Attribute\Title;
+use Klxm\Routes\Attribute\Where;
 use Klxm\Routes\Seo\PageMeta;
-use LogicException;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Language\Language;
-use ReflectionClass;
+use Throwable;
 
+use function array_fill;
 use function array_filter;
 use function array_key_exists;
 use function array_map;
+use function array_unique;
+use function array_values;
+use function count;
+use function date;
 use function explode;
 use function html_entity_decode;
+use function implode;
+use function in_array;
+use function is_array;
 use function is_numeric;
+use function is_string;
+use function json_decode;
 use function mb_strimwidth;
+use function preg_match_all;
 use function preg_replace;
-use function sprintf;
+use function preg_replace_callback;
+use function str_contains;
+use function str_starts_with;
 use function strip_tags;
+use function strpos;
 use function strtotime;
+use function substr;
 use function trim;
 
+use const PREG_SET_ORDER;
+
 /**
- * Records of a table as addresses – with attributes only, no code:
+ * Records of a table as addresses – with attributes only, no code (or as a profile in the interface, {@see ProfileSource}):
  *
  *     #[AsRouteSource('news', label: 'News')]
- *     #[FromTable('rex_news', page: 12, where: 'status = 1', language: 'clang_id', param: 'news_id')]
- *     #[Slug('title', withId: true)]            /aktuelles/sommerfest-12
- *     #[Title('seo_title')]                     title (otherwise the slug column)
- *     #[Description('teaser')]                  without HTML, shortened to 300 characters
- *     #[Image('image')]                         media pool file(s) – the first one counts
- *     #[Modified('updatedate')]                 timestamp or date (sitemap, article:modified_time)
+ *     #[FromTable('rex_news', page: 12, language: 'clang_id', param: 'news_id')]
+ *     #[Where('status', 1)]                                   conditions (repeatable)
+ *     #[Published(from: 'publish_date', until: 'publish_until')]   publishing date/period, checked on every request
+ *     #[Join('category', table: 'rex_news_category', on: 'category_id')]
+ *     #[Slug(pattern: '{category.name}/{title}')]             /aktuelles/sport/sommerfest
+ *     #[Title('seo_title_{lang}')]                            per language: {lang} = language code
+ *     #[Description('teaser')] #[Image('image')] #[Modified('updatedate')]
+ *     #[Noindex('noindex')] #[Canonical('canonical_url')] #[Author('author')]
+ *     #[Mount(40, segment: 'news')]                           further places (canonical: the first)
+ *     #[SubPath('ical', ['format' => 'ics'])]                 /aktuelles/sommerfest/ical
  *     final class NewsRoutes extends TableSource {}
  *
- * The page gets the ID as a parameter (news_id) and outputs the entry. Columns with editable: true (default) can
- * be offered by an editor. For special cases override methods (rows(), slug(), meta() …).
+ * The page gets the ID as a parameter (news_id) and outputs the entry. JSON fields with one value per language
+ * (yform_lang_fields) work as columns too. For special cases override methods (rows(), slug(), meta() …).
  */
 abstract class TableSource extends RouteSource
 {
-    private ?FromTable $table = null;
-
-    /** @var array<string, MetaColumn>|null role => column */
-    private ?array $columns = null;
+    private ?TableConfig $config = null;
 
     /** @var array<string, array<string, mixed>|null> */
     private array $rowCache = [];
 
-    public function table(): FromTable
+    public function config(): TableConfig
     {
-        $this->init();
-
-        return $this->table;
+        return $this->config ??= TableConfig::fromClass($this);
     }
 
-    /** @return array<string, MetaColumn> role (slug, title, description, image, modified) => column */
+    /** @return array<string, MetaColumn> role (slug, title, description, image, modified, noindex, canonical, author) => column */
     public function columns(): array
     {
-        $this->init();
+        return $this->config()->columns;
+    }
 
-        return $this->columns;
+    public function subPaths(): array
+    {
+        return $this->config()->subPaths;
     }
 
     public function entries(): iterable
     {
+        $c = $this->config();
         foreach ($this->rows() as $row) {
-            $id = (string) $row[$this->table()->id];
-            $langs = null !== $this->table()->language ? [(int) $row[$this->table()->language]] : Language::getAllIds();
+            $id = (string) $row[$c->id];
+            $langs = null !== $c->language ? array_filter([$this->languageOf($row)]) : Language::getAllIds();
+            [$from, $until] = $this->window($row);
             foreach ($langs as $lang) {
-                yield new RouteEntry(
-                    $this->key(), $id, $lang, $this->page($row, $lang), $this->slug($row),
-                    params: [$this->table()->param => $id],
-                    modified: $this->modified($row),
-                    images: $this->images($row),
-                );
+                $slug = $this->slug($row, $lang);
+                if ('' === $slug) {
+                    continue;   // not translated
+                }
+                foreach ($c->mounts ?: [new Attribute\Mount(0)] as $n => $mount) {
+                    $page = 0 === $n ? $this->page($row, $lang) : $mount->page;
+                    if ($page < 1 || (null !== $c->pageColumn && $n > 0)) {
+                        continue;
+                    }
+                    $own = $this->value($row, 'canonical', $lang);
+                    yield new RouteEntry(
+                        $this->key(), 0 === $n ? $id : $id . '@' . $n, $lang, $page,
+                        ('' !== $mount->segment ? Routes::slugify($mount->segment, $lang) . '/' : '') . $slug,
+                        params: [$c->param => $id],
+                        modified: $this->modified($row),
+                        sitemap: $c->sitemap && (0 === $n || $mount->canonical),
+                        images: $this->images($row, $lang),
+                        validFrom: $from,
+                        validUntil: $until,
+                        noindex: $this->flag($row, 'noindex'),
+                        canonical: '' !== $own ? $own : (0 === $n || $mount->canonical ? '' : 'route://' . $this->key() . '/' . $id . '@' . $lang),
+                    );
+                }
             }
         }
     }
@@ -95,16 +128,20 @@ abstract class TableSource extends RouteSource
         if (null === $row) {
             return null;
         }
-        $c = $this->columns();
-        $text = static fn (?MetaColumn $col): ?string => null !== $col && '' !== ($v = trim((string) ($row[$col->column] ?? ''))) ? $v : null;
-        $desc = $text($c['description'] ?? null);
+        $lang = $entry->languageId;
+        $text = fn (string $role): ?string => '' !== ($v = $this->value($row, $role, $lang)) ? $v : null;
+        $desc = $text('description');
+        $author = $text('author');
+        [$published] = $this->window($row);
 
         return new PageMeta(
-            title: $text($c['title'] ?? null) ?? $text($c['slug'] ?? null),
+            title: $text('title') ?? (null !== ($s = $this->columns()['slug'] ?? null) && '' === ($s instanceof Slug ? $s->pattern : '') ? $text('slug') : null),
             description: null !== $desc ? mb_strimwidth(trim((string) preg_replace('~\s+~u', ' ', html_entity_decode(strip_tags($desc)))), 0, 300, '…') : null,
-            image: $this->images($row)[0] ?? null,
+            image: $this->images($row, $lang)[0] ?? null,
             type: 'article',
+            published: $published,
             modified: $this->modified($row),
+            author: null !== $author ? ['name' => $author] : null,
         );
     }
 
@@ -116,8 +153,9 @@ abstract class TableSource extends RouteSource
         }
         $out = [];
         foreach ($this->columns() as $role => $col) {
-            if ($col->editable && 'none' !== $col->kind()) {
-                $out[] = new EditableField($role, $col->column, $col->label(), $col->kind(), (string) ($row[$col->column] ?? ''));
+            $name = $this->column($col->column, $entry->languageId);
+            if ($col->editable && 'none' !== $col->kind() && '' !== $name && array_key_exists($name, $row) && !$this->isJson($row[$name])) {
+                $out[] = new EditableField($role, $name, $col->label(), $col->kind(), (string) ($row[$name] ?? ''));
             }
         }
 
@@ -133,94 +171,253 @@ abstract class TableSource extends RouteSource
             }
         }
         if ($set) {
-            $sql = Sql::factory()->setTable($this->table()->table)->setValues($set)->setWhere([$this->table()->id => $entry->id]);
-            $sql->update();
+            Sql::factory()->setTable($this->config()->table)->setValues($set)->setWhere([$this->config()->id => $this->rowId($entry)])->update();
         }
-        unset($this->rowCache[$entry->id . '|' . $entry->languageId]);
+        $this->rowCache = [];
         Routes::rebuildSource($this->key());
     }
 
+    // ------------------------------------------------------------------ Query
+
     /**
-     * Visible rows of the table.
+     * Rows that get an address (conditions applied; publishing dates are checked later, on every request).
      *
      * @return list<array<string, mixed>>
      */
     protected function rows(): array
     {
-        $t = $this->table();
+        [$sql, $params] = $this->query();
 
-        return Sql::factory()->getArray('SELECT * FROM ' . Sql::factory()->escapeIdentifier($t->table) . ('' !== $t->where ? ' WHERE ' . $t->where : ''));
+        return Sql::factory()->getArray($sql, $params);
     }
 
-    /** Page that shows the entry (e.g. a different one per category) */
-    protected function page(array $row, int $languageId): int
+    /**
+     * SELECT with joins and conditions.
+     *
+     * @return array{0: string, 1: list<mixed>}
+     */
+    protected function query(string $extraWhere = '', array $extraParams = [], ?int $languageId = null): array
     {
-        return $this->table()->page;
-    }
-
-    protected function slug(array $row): string
-    {
-        $slug = $this->columns()['slug'] ?? null;
-        $text = null !== $slug ? trim((string) ($row[$slug->column] ?? '')) : '';
-        $id = (string) $row[$this->table()->id];
-        if ('' === $text) {
-            return $id;
+        $c = $this->config();
+        $q = Sql::factory();
+        $select = ['t.*'];
+        $from = $q->escapeIdentifier($c->table) . ' t';
+        $used = $this->joinColumns();
+        foreach ($c->joins as $j) {
+            $from .= ' LEFT JOIN ' . $q->escapeIdentifier($j->table) . ' ' . $q->escapeIdentifier($j->alias)
+                . ' ON ' . $q->escapeIdentifier($j->alias) . '.' . $q->escapeIdentifier($j->id) . ' = t.' . $q->escapeIdentifier($j->on);
+            foreach ($used[$j->alias] ?? [] as $col) {
+                $select[] = $q->escapeIdentifier($j->alias) . '.' . $q->escapeIdentifier($col) . ' AS ' . $q->escapeIdentifier($j->alias . '.' . $col);
+            }
+        }
+        $where = [];
+        $params = [];
+        foreach ($c->conditions as $w) {
+            [$sqlPart, $p] = $this->condition($w, $languageId);
+            $where[] = $sqlPart;
+            $params = [...$params, ...$p];
+        }
+        if ('' !== $c->where) {
+            $where[] = '(' . $c->where . ')';
+        }
+        if ('' !== $extraWhere) {
+            $where[] = $extraWhere;
+            $params = [...$params, ...$extraParams];
         }
 
-        return $slug instanceof Slug && $slug->withId ? Routes::slugify($text) . '-' . $id : $text;
+        return ['SELECT ' . implode(', ', array_unique($select)) . ' FROM ' . $from . ([] !== $where ? ' WHERE ' . implode(' AND ', $where) : ''), $params];
+    }
+
+    /** @return array{0: string, 1: list<mixed>} */
+    private function condition(Where $w, ?int $languageId): array
+    {
+        $q = Sql::factory();
+        $col = str_contains($w->column, '.') ? implode('.', array_map($q->escapeIdentifier(...), explode('.', $w->column, 2))) : 't.' . $q->escapeIdentifier($this->column($w->column, $languageId ?? Language::getStartId()));
+        $value = static fn (mixed $v): mixed => is_string($v) ? strtr($v, ['{now}' => date('Y-m-d H:i:s'), '{today}' => date('Y-m-d'),
+            '{lang}' => (string) ($languageId ?? Language::getStartId()), '{lang_code}' => Language::get($languageId ?? Language::getStartId())->code ?? '']) : $v;
+
+        return match ($w->operator) {
+            'NULL' => [$col . ' IS NULL', []],
+            'NOT NULL' => [$col . ' IS NOT NULL', []],
+            'IN', 'NOT IN' => [$col . ' ' . $w->operator . ' (' . implode(',', array_fill(0, max(1, count((array) $w->value)), '?')) . ')',
+                array_values(array_map($value, (array) $w->value ?: [null]))],
+            default => [$col . ' ' . ('!=' === $w->operator ? '<>' : $w->operator) . ' ?', [$value($w->value)]],
+        };
+    }
+
+    /** @return array<string, list<string>> alias => columns used in the address pattern and conditions */
+    private function joinColumns(): array
+    {
+        $c = $this->config();
+        $aliases = array_map(static fn ($j): string => $j->alias, $c->joins);
+        $used = [];
+        $slug = $c->columns['slug'] ?? null;
+        $refs = $slug instanceof Slug && '' !== $slug->pattern ? $slug->pattern : '';
+        foreach ($c->columns as $col) {
+            $refs .= ' {' . $col->column . '}';
+        }
+        preg_match_all('~\{([a-zA-Z0-9_]+)\.([a-zA-Z0-9_{}]+)\}~', $refs, $m, PREG_SET_ORDER);
+        foreach ($m as [, $alias, $col]) {
+            if (in_array($alias, $aliases, true)) {
+                $used[$alias][] = $col;
+            }
+        }
+
+        return array_map(static fn (array $cols): array => array_values(array_unique($cols)), $used);
+    }
+
+    // ------------------------------------------------------------------ Values
+
+    /** Page that shows the entry (override for special cases) */
+    protected function page(array $row, int $languageId): int
+    {
+        return null !== $this->config()->pageColumn ? (int) ($row[$this->config()->pageColumn] ?? 0) : ($this->config()->mounts[0]->page ?? 0);
+    }
+
+    protected function slug(array $row, int $languageId): string
+    {
+        $slug = $this->columns()['slug'] ?? null;
+        $id = (string) $row[$this->config()->id];
+        if ($slug instanceof Slug && '' !== $slug->pattern) {
+            $text = (string) preg_replace_callback('~\{([a-zA-Z0-9_.{}]+?)\}(?!\})~', fn (array $m): string => 'id' === $m[1] ? $id : $this->raw($row, $m[1], $languageId), $slug->pattern);
+            $text = Routes::slugifyPath($text, $languageId);
+        } else {
+            $text = null !== $slug ? $this->value($row, 'slug', $languageId) : '';
+            if ('' === $text) {
+                return null === $slug ? $id : '';
+            }
+        }
+
+        return $slug instanceof Slug && $slug->withId ? Routes::slugifyPath($text, $languageId) . '-' . $id : $text;
     }
 
     protected function modified(array $row): ?int
     {
-        $col = $this->columns()['modified'] ?? null;
-        $v = null !== $col ? ($row[$col->column] ?? null) : null;
-        if (null === $v || '' === $v) {
-            return null;
-        }
-
-        return is_numeric($v) ? (int) $v : (strtotime((string) $v) ?: null);
+        return $this->time($this->value($row, 'modified', Language::getStartId()));
     }
 
     /** @return list<string> */
-    protected function images(array $row): array
+    protected function images(array $row, int $languageId = 0): array
     {
-        $col = $this->columns()['image'] ?? null;
+        $v = $this->value($row, 'image', $languageId ?: Language::getStartId());
 
-        return null !== $col ? array_values(array_filter(array_map('trim', explode(',', (string) ($row[$col->column] ?? ''))))) : [];
+        return array_values(array_filter(array_map('trim', explode(',', $v))));
     }
 
-    /** Row of an entry if it is visible */
+    /** Value of a role's column in a language (language placeholders, JSON fields per language) */
+    protected function value(array $row, string $role, int $languageId): string
+    {
+        $col = $this->columns()[$role] ?? null;
+
+        return null !== $col && '' !== $col->column ? $this->raw($row, $col->column, $languageId) : '';
+    }
+
+    private function raw(array $row, string $column, int $languageId): string
+    {
+        $v = $row[$this->column($column, $languageId)] ?? '';
+        if ($this->isJson($v)) {
+            $d = json_decode((string) $v, true);
+            $code = Language::get($languageId)->code ?? '';
+            $v = is_array($d) ? ($d[(string) $languageId] ?? $d[$code] ?? $d[(string) Language::getStartId()] ?? '') : $v;
+            $v = is_array($v) ? (string) ($v['value'] ?? '') : $v;
+        }
+
+        return trim((string) $v);
+    }
+
+    /** Column name with {lang} (language code) and {clang} (language ID) replaced */
+    protected function column(string $column, int $languageId): string
+    {
+        return strtr($column, ['{lang}' => Language::get($languageId)->code ?? (string) $languageId, '{clang}' => (string) $languageId]);
+    }
+
+    private function isJson(mixed $v): bool
+    {
+        return is_string($v) && str_starts_with(trim($v), '{') && is_array(json_decode($v, true));
+    }
+
+    private function flag(array $row, string $role): bool
+    {
+        $v = $this->value($row, $role, Language::getStartId());
+
+        return '' !== $v && '0' !== $v;
+    }
+
+    /** @return array{0: int|null, 1: int|null} published from, until */
+    private function window(array $row): array
+    {
+        $p = $this->config()->published;
+        if (null === $p) {
+            return [null, null];
+        }
+
+        return [null !== $p->from ? $this->time((string) ($row[$p->from] ?? '')) : null, null !== $p->until ? $this->time((string) ($row[$p->until] ?? '')) : null];
+    }
+
+    private function time(string $v): ?int
+    {
+        $v = trim($v);
+        if ('' === $v || str_starts_with($v, '0000-00-00')) {
+            return null;
+        }
+
+        return is_numeric($v) ? ((int) $v ?: null) : (strtotime($v) ?: null);
+    }
+
+    /** Language of a record from the language column: ID or code („de“) */
+    protected function languageOf(array $row): ?int
+    {
+        $v = trim((string) ($row[(string) $this->config()->language] ?? ''));
+        if (is_numeric($v)) {
+            return Language::exists((int) $v) ? (int) $v : null;
+        }
+        foreach (Language::getAll() as $l) {
+            if ('' !== $v && $l->code === $v) {
+                return $l->id;
+            }
+        }
+
+        return null;
+    }
+
+    /** ID of the record (without the mount suffix @n) */
+    protected function rowId(RouteEntry $entry): string
+    {
+        $pos = strpos($entry->id, '@');
+
+        return false === $pos ? $entry->id : substr($entry->id, 0, $pos);
+    }
+
+    /** Row of an entry if it still matches the conditions */
     protected function row(RouteEntry $entry): ?array
     {
-        $key = $entry->id . '|' . $entry->languageId;
+        $id = $this->rowId($entry);
+        $key = $id . '|' . $entry->languageId;
         if (!array_key_exists($key, $this->rowCache)) {
-            $t = $this->table();
-            $sql = Sql::factory();
-            $where = $sql->escapeIdentifier($t->id) . ' = ?' . (null !== $t->language ? ' AND ' . $sql->escapeIdentifier($t->language) . ' = ?' : '') . ('' !== $t->where ? ' AND (' . $t->where . ')' : '');
-            $params = null !== $t->language ? [$entry->id, $entry->languageId] : [$entry->id];
-            $this->rowCache[$key] = $sql->getArray('SELECT * FROM ' . $sql->escapeIdentifier($t->table) . ' WHERE ' . $where . ' LIMIT 1', $params)[0] ?? null;
+            $c = $this->config();
+            $q = Sql::factory();
+            [$sql, $params] = $this->query('t.' . $q->escapeIdentifier($c->id) . ' = ?', [$id], $entry->languageId);
+            $row = Sql::factory()->getArray($sql . ' LIMIT 1', $params)[0] ?? null;
+            $this->rowCache[$key] = null !== $row && (null === $c->language || $this->languageOf($row) === $entry->languageId) ? $row : null;
         }
 
         return $this->rowCache[$key];
     }
 
-    private function init(): void
+    /**
+     * @internal for the check page: does the configuration work (table and columns exist)?
+     *
+     * @return list<string>
+     */
+    public function problems(): array
     {
-        if (null !== $this->table) {
-            return;
+        try {
+            [$sql, $params] = $this->query();
+            Sql::factory()->getArray($sql . ' LIMIT 1', $params);
+        } catch (Throwable $e) {
+            return [$e->getMessage()];
         }
-        $ref = new ReflectionClass($this);
-        $t = $ref->getAttributes(FromTable::class)[0] ?? null;
-        if (null === $t) {
-            throw new LogicException(sprintf('%s braucht #[FromTable(…)].', static::class));
-        }
-        $this->table = $t->newInstance();
-        $this->columns = [];
-        foreach ([Slug::class, Title::class, Description::class, Image::class, Modified::class] as $class) {
-            foreach ($ref->getAttributes($class) as $a) {
-                $col = $a->newInstance();
-                $this->columns[$col->role()] = $col;
-            }
-        }
+
+        return [] === $this->config()->mounts && null === $this->config()->pageColumn ? ['Keine Seite angegeben (page, Mount oder pageColumn).'] : [];
     }
 }
