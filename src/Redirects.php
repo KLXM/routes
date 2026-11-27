@@ -58,7 +58,7 @@ final class Redirects
     public const array CODES = [301, 302, 303, 307, 308, 410];
     public const int MAX_404 = 200;
     /** Requests that never go into the 404 log (attack scans, files) */
-    private const string NO_LOG = '~^/(wp-|wordpress|xmlrpc|\.env|\.git|\.well-known|cgi-bin|phpmyadmin|pma|vendor/|assets/|media/|apple-touch-icon|browserconfig\.xml|favicon)|\.(map|php\d?|asp|aspx|jsp|cgi|sql|bak|zip|gz|ini|log)$~i';
+    private const string NO_LOG = '~^/(wp-|wordpress|xmlrpc|\\.|cgi-bin|phpmyadmin|pma|vendor/|assets/|media/|node_modules|composer\\.|package(-lock)?\\.json|_?config|configuration|secrets?|backup|apple-touch-icon|browserconfig\\.xml|favicon|ncss/)|\\.(map|php\\d?|phtml|asp|aspx|jsp|cgi|sql|bak|old|orig|swp|zip|gz|tar|rar|7z|ini|log|env|ya?ml|rb|ru|conf|cfg|lock|py|sh|pl|codekit\\d?|key|pem|crt|css|js)$~i';
 
     /** @var list<array<string, mixed>>|null rules of the classes with #[AsRedirects] */
     private static ?array $code = null;
