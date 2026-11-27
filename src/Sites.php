@@ -14,6 +14,7 @@ use function array_map;
 use function array_values;
 use function count;
 use function explode;
+use function in_array;
 use function is_array;
 use function is_int;
 use function json_decode;
@@ -147,23 +148,34 @@ final class Sites
         return null;
     }
 
-    /** Primary domain of a website for a language: the one of exactly this language, else the general one */
+    /**
+     * Primary domain of a website for a language: a domain for exactly this language, then one whose first language it
+     * is, then one that lists it, then the general one (all languages).
+     */
     public static function primary(Site $site, ?int $languageId = null): ?Domain
     {
-        $general = null;
+        $best = null;
+        $rank = 0;
+        $first = null;
         foreach (self::domains() as $d) {
             if ($d->site !== $site->key || DomainRole::Primary !== $d->role) {
                 continue;
             }
-            if (null !== $languageId && $d->languageId === $languageId) {
-                return $d;
-            }
-            if (null === $d->languageId) {
-                $general ??= $d;
+            $first ??= $d;
+            $r = match (true) {
+                null !== $languageId && [$languageId] === $d->languages => 4,
+                null !== $languageId && $d->defaultLanguage() === $languageId => 3,
+                null !== $languageId && in_array($languageId, $d->languages, true) => 2,
+                [] === $d->languages => 1,
+                default => 0,
+            };
+            if ($r > $rank) {
+                $best = $d;
+                $rank = $r;
             }
         }
 
-        return $general;
+        return $best ?? $first;   // no domain lists the language: the website's first primary domain
     }
 
     /** @return list<Domain> */
@@ -177,7 +189,7 @@ final class Sites
     /** Language without prefix on a domain: the domain's language, else the website's default language */
     public static function hostLanguage(Site $site, ?Domain $domain): int
     {
-        return null !== $domain && null !== $domain->languageId && $domain->site === $site->key ? $domain->languageId : $site->defaultLanguage();
+        return null !== $domain && null !== $domain->defaultLanguage() && $domain->site === $site->key ? $domain->defaultLanguage() : $site->defaultLanguage();
     }
 
     /** Language prefix of an address: '' or e.g. '/en' (own prefix from the settings) */
@@ -278,7 +290,7 @@ final class Sites
         }
         $sql->setTable(self::DOMAIN_TABLE)->setValues([
             'host' => $host, 'site' => $site->key, 'role' => $d->role->value,
-            'language_id' => DomainRole::Alias === $d->role ? null : $d->languageId, 'https' => $d->https ? 1 : 0,
+            'languages' => DomainRole::Alias === $d->role ? '' : implode(',', $d->languages), 'https' => $d->https ? 1 : 0,
         ]);
         if ($d->id > 0) {
             $sql->setWhere(['id' => $d->id])->update();
@@ -329,7 +341,8 @@ final class Sites
                 $role = DomainRole::tryFrom((string) $r['role']);
                 $host = self::host((string) $r['host']);
                 if (null !== $role && '' !== $host) {
-                    $domains[] = new Domain($host, (string) $r['site'], $role, null !== $r['language_id'] ? (int) $r['language_id'] : null, (bool) $r['https'], (int) $r['id']);
+                    $langs = array_values(array_filter(array_map('intval', explode(',', (string) ($r['languages'] ?? '')))));
+                    $domains[] = new Domain($host, (string) $r['site'], $role, $langs, (bool) $r['https'], (int) $r['id']);
                 }
             }
         } catch (Throwable) {
@@ -340,7 +353,7 @@ final class Sites
             $domains = [...array_filter($domains, static fn (Domain $d): bool => $d->site !== $site->key), ...$siteDomains];
         }
         // domains of unknown websites belong to the main website
-        $domains = array_map(static fn (Domain $d): Domain => isset($sites[$d->site]) ? $d : new Domain($d->host, Site::MAIN, $d->role, $d->languageId, $d->https, $d->id), $domains);
+        $domains = array_map(static fn (Domain $d): Domain => isset($sites[$d->site]) ? $d : new Domain($d->host, Site::MAIN, $d->role, $d->languages, $d->https, $d->id), $domains);
         self::$sites = $sites;
         self::$domains = array_values($domains);
     }
@@ -403,8 +416,8 @@ final class Sites
                 if ('' === $host) {
                     continue;
                 }
-                $domains[] = new Domain($host, $site->key, DomainRole::tryFrom((string) ($o['role'] ?? '')) ?? DomainRole::Primary,
-                    isset($o['language']) ? (int) $o['language'] : null, (bool) ($o['https'] ?? false));
+                $langs = isset($o['languages']) ? array_values(array_map('intval', (array) $o['languages'])) : (isset($o['language']) ? [(int) $o['language']] : []);
+                $domains[] = new Domain($host, $site->key, DomainRole::tryFrom((string) ($o['role'] ?? '')) ?? DomainRole::Primary, $langs, (bool) ($o['https'] ?? false));
             }
             $out[] = [$site, $domains];
         }

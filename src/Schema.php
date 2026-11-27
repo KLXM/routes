@@ -32,7 +32,7 @@ final class Schema
             ->ensureColumn(new Column('host', 'varchar(191)'))
             ->ensureColumn(new Column('site', 'varchar(64)', false, Site::MAIN))
             ->ensureColumn(new Column('role', 'varchar(10)', false, 'primary'))
-            ->ensureColumn(new Column('language_id', 'int(10) unsigned', true))
+            ->ensureColumn(new Column('languages', 'varchar(255)', false, ''))
             ->ensureColumn(new Column('https', 'tinyint(1)', false, '0'))
             ->ensureColumn(new Column('note', 'varchar(191)', true))
             ->ensureIndex(new Index('host', ['host'], Index::UNIQUE))

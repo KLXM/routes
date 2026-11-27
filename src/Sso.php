@@ -91,7 +91,7 @@ final class Sso
      * Domains for a domain switch: website, language, address of the website and of the backend, logged in there,
      * current domain, switch address (logs in on demand and opens the same path there).
      *
-     * @return list<array{host: string, site: string, siteName: string, language: int|null, role: string, url: string, backend: string, switch: string, loggedIn: bool, current: bool}>
+     * @return list<array{host: string, site: string, siteName: string, languages: list<int>, role: string, url: string, backend: string, switch: string, loggedIn: bool, current: bool}>
      */
     public static function domains(?User $user = null): array
     {
@@ -106,7 +106,7 @@ final class Sso
             $site = Sites::get($d->site) ?? Sites::main();
             $base = self::hosts()[$d->host] ?? '';
             $out[] = [
-                'host' => $d->host, 'site' => $site->key, 'siteName' => '' !== $site->name ? $site->name : $site->key, 'language' => $d->languageId,
+                'host' => $d->host, 'site' => $site->key, 'siteName' => '' !== $site->name ? $site->name : $site->key, 'languages' => $d->languages,
                 'role' => $d->role->value, 'url' => $base, 'backend' => $base . Core::getProject()->backendDirectory . '/',
                 'switch' => null !== $user && $d->host !== $current ? self::switchUrl($d->host) : $base,
                 'loggedIn' => $d->host === $current ? null !== $user : isset($live[$d->host]), 'current' => $d->host === $current,

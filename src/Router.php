@@ -620,7 +620,7 @@ final class Router
             return false;
         }
         if (DomainRole::Variant === $here->role) {
-            return null === $here->languageId || $here->languageId === $languageId;
+            return $here->serves($languageId);
         }
 
         return null === $target || $target->id === $here->id || $target->host === $here->host;

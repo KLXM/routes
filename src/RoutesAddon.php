@@ -5,10 +5,13 @@ namespace Klxm\Routes;
 use Override;
 use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Addon\OwnedSchema;
+use Redaxo\Core\Backend\MainPage;
+use Redaxo\Core\Backend\Page;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
+use Redaxo\Core\Translation\I18n;
 
 use function is_file;
 use function preg_match;
@@ -34,6 +37,25 @@ final class RoutesAddon extends Addon
     public function getOwnedSchema(): OwnedSchema
     {
         return new OwnedSchema(tables: Schema::TABLES);
+    }
+
+    /** Backend: Addresses & SEO – check, websites, redirects, help (optional – everything works from code too) */
+    #[Override]
+    public function getPages(): iterable
+    {
+        $main = new MainPage('addons', 'routes', I18n::msg('routes_title'));
+        $main->setIcon('rex-icon fa-solid fa-signs-post');
+        $main->setRequiredPermissions(Perm::BASE);
+        $main->addSubpage(new Page('check', I18n::msg('routes_check')));
+        $sites = new Page('sites', I18n::msg('routes_sites'));
+        $sites->setRequiredPermissions(Perm::SITES);
+        $main->addSubpage($sites);
+        $redirects = new Page('redirects', I18n::msg('routes_redirects'));
+        $redirects->setRequiredPermissions(Perm::REDIRECTS);
+        $main->addSubpage($redirects);
+        $main->addSubpage(new Page('docs', I18n::msg('routes_docs')));
+
+        yield $main;
     }
 
     #[Override]

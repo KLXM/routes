@@ -1,0 +1,148 @@
+# routes – Adressen, Websites, SEO und GEO für REDAXO 6
+
+[English](README.md)
+
+routes gibt REDAXO 6 schöne Adressen, mehrere Websites mit eigenen Domains, aktuelle SEO und **GEO**. GEO steht für
+Sichtbarkeit in den Antworten von KI-Assistenten wie ChatGPT, Claude oder Perplexity. Alles lässt sich als PHP-Klasse
+festlegen, das Backend ist optional. [fluid](https://github.com/KLXM/fluid) nutzt routes für das Bearbeiten auf der
+Website.
+
+## Was es kann
+
+**Adressen**
+- **Feste Adressen:** Der Slug entsteht einmal aus dem Namen und bleibt beim Umbenennen. Ändert sich ein Pfad, legt
+  routes automatisch eine 301-Weiterleitung an, ohne Ketten.
+- **Eine Adresse je Inhalt:** Andere Schreibweise, Endung, Domain oder Sprachpräfix leiten auf die kanonische Adresse.
+- **Endung wählbar:** keine, `/`, `.html`, gemischt oder eine eigene.
+- **Schemata:** verschachtelt, flach (alle Seiten auf einer Ebene) oder eigene Adresse je Seite.
+- **Kategorien überspringen:** Kategorien ohne Inhalt leiten auf ihre erste Unterseite.
+- **Adressen je Sprache:** Umlaute und Akzente werden umgeschrieben. Kyrillische, chinesische und andere Schriften
+  bleiben erhalten. Ersetzungen wie `&` → „und“ lassen sich je Sprache festlegen.
+- **Kurze Media-Manager-Adressen:** `/media/{typ}/{datei}`.
+
+**Websites und Domains**
+- **Mehrere Websites in einer Installation**, jede mit eigenem Startpunkt, eigenen Sprachen, eigener 404-Seite und
+  eigenen Einstellungen. Dazu Landing-Pages und Spiegel.
+- **Domains:** Hauptdomain für alle oder ausgewählte Sprachen (`example.com` nur Englisch, `example.ch` Deutsch und
+  Französisch), Varianten für Stage und lokale
+  Entwicklung (nie indexiert) sowie Aliase mit 301 auf die Hauptdomain.
+- **https erzwingen** je Domain.
+- **Eine Anmeldung für alle Domains:** einmal anmelden und auf jeder Domain im Frontend arbeiten, ohne
+  Drittanbieter-Cookies.
+
+**Datensätze mit eigener Adresse** (News, Termine, Produkte …), als Klasse oder als Profil im Backend:
+- Bedingungen wie „nur online“.
+- Veröffentlichungsdatum und -zeitraum, geprüft bei jeder Anfrage.
+- Adressen aus Mustern mit verbundenen Tabellen (`/aktuelles/sport/sommerfest`).
+- Spalten je Sprache.
+- Mehrere Einhängepunkte mit Canonical auf den ersten.
+- Zusatzpfade wie `/ical`.
+- Seite je Datensatz.
+- noindex und Canonical je Datensatz.
+
+**Weiterleitungen**
+- Codes 301, 302, 303, 307, 308 und 410, je Website.
+- Platzhalter `*`, Parameter übernehmen, Ablaufdatum.
+- Ziele: Seite, Datei, Datensatz oder Adresse.
+- Ketten werden beim Speichern aufgelöst.
+- Adresse testen, Import und Export als CSV.
+- Regeln auch als Klasse (Relaunch-Listen).
+- Kurzlinks.
+- 404-Protokoll ohne IP-Adressen und ohne Angriffs-Scans.
+
+**SEO je Seite**
+- Titel, Beschreibung, Bild.
+- noindex und nofollow.
+- Canonical.
+- Seite als Weiterleitung.
+- „Nicht in der Sitemap“.
+- Seitentyp für schema.org.
+- Titel-Vorlage je Website.
+
+**Seitenkopf**
+- Canonical.
+- hreflang mit `x-default`, nur gegenseitig und nur für indexierbare Seiten.
+- Robots mit `max-image-preview:large`.
+- Open Graph und Twitter.
+- schema.org als verknüpfter Graph: Organization, WebSite, WebPage, BreadcrumbList, Article.
+
+**GEO**
+- **robots.txt je Website** mit Regeln für KI-Crawler: alle erlauben, nur Training sperren oder alle sperren.
+- **llms.txt** und optional **llms-full.txt**.
+- **Markdown-Fassung jeder Seite:** `/seite.md` oder `Accept: text/markdown`.
+- **IndexNow** für Bing, Yandex und Co. (Bing speist auch die Suche von ChatGPT und Copilot).
+
+**Sitemap je Host**
+- Mit hreflang und Bildern.
+- Ab 45.000 Adressen in Teilen.
+- Im Browser als Tabelle lesbar.
+
+**Hinweise für Redakteure**
+- Wertung und verständliche Tipps je Seite: Titel, Beschreibung, Bild, Textmenge, Gliederung, Alt-Texte,
+  Linktexte, Aktualität.
+- Liste der offenen Punkte über alle Seiten.
+- Technische Prüfung für Admins (`routes:check`).
+
+## Installation
+
+```bash
+composer require klxm/routes
+php bin/console migrate
+```
+
+Ohne weitere Einstellungen gibt es eine Website mit allen Sprachen unter der aufgerufenen Adresse. Websites, Domains
+und Weiterleitungen pflegen Sie unter **AddOns → Adressen & SEO** oder im Code.
+
+## Im Template
+
+```php
+use Klxm\Routes\Seo\Head;
+
+<title><?= escape(Head::title()) ?></title>
+<?= Head::render() ?>
+```
+
+Wichtig für GEO: Den Hauptinhalt in `<main>` setzen. Daraus entstehen die Markdown-Fassung und die Prüfung des Inhalts.
+
+## Im Code festlegen
+
+```php
+#[AsSite('main', 'Muster GmbH')]
+final class MainSite extends SiteDefinition
+{
+    public function config(): array
+    {
+        return [
+            'domains' => ['www.muster.de' => ['https' => true], 'muster.de' => ['role' => 'alias'], 'www.muster.com' => ['language' => 2, 'https' => true]],
+            'settings' => ['ai' => 'training', 'description' => 'Wir bauen …'],
+        ];
+    }
+}
+
+#[AsRouteSource('news', label: 'News')]
+#[FromTable('rex_news', page: 12, param: 'news_id')]
+#[Where('status', 1)]
+#[Published(from: 'publish_date', until: 'publish_until')]
+#[Slug('title')] #[Description('teaser')] #[Image('image')]
+final class NewsRoutes extends TableSource {}
+```
+
+Alle Möglichkeiten stehen in [Für Entwickler](docs/entwickler.md), das Konzept in [Konzept](docs/konzept.md).
+
+## Rechte
+
+| Recht | Darf |
+|---|---|
+| `routes[]` | Prüfung und 404-Protokoll sehen |
+| `routes[seo]` | SEO-Einstellungen der Seiten ändern |
+| `routes[redirects]` | Weiterleitungen und Kurzlinks pflegen |
+| `routes[sites]` | Websites, Domains und Einstellungen ändern |
+
+## Herkunft
+
+routes ist aus dem Routing von fluid entstanden und übernimmt Ideen aus KLXM Studio, der Site-Konfiguration von
+TYPO3, Yoast und Rank Math sowie aus den REDAXO-AddOns YRewrite, yrewrite_scheme, URL, Virtual URLs und domain_sso.
+
+## Lizenz
+
+MIT, © KLXM Crossmedia GmbH

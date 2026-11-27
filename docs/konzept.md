@@ -7,7 +7,7 @@ weitere AddOns. Oberflächen wie fluid nutzen dieselbe PHP-API wie das Backend.
 
 - **REDAXO-6-Stil:** Erweiterungen sind Klassen mit Attribut (`#[AsSite]`, `#[AsRouteSource]`, `#[AsEndpoint]`,
   `#[AsLinkScheme]`). Extension Points sind Klassen, Einstellungen des Projekts unveränderliche Objekte
-  (`Routes::$config`).
+  (`Router::$config`).
 - **Stabile Adressen:** Ein Slug entsteht einmal aus dem Namen und bleibt beim Umbenennen. Ändert sich ein Pfad,
   entsteht automatisch eine 301-Weiterleitung, höchstens ein Sprung.
 - **Eine Adresse je Inhalt:** Jede andere Schreibweise, Endung, Domain oder jedes Sprachpräfix leitet auf die
@@ -46,15 +46,15 @@ bei TipTap.
 
 | Rolle | Bedeutung |
 |---|---|
-| `primary` | kanonische Adresse einer Website, wahlweise für eine bestimmte Sprache (z. B. `example.com` → Englisch ohne Präfix) |
+| `primary` | kanonische Adresse einer Website – für alle Sprachen oder ausgewählte (z. B. `example.com` → Englisch, `example.ch` → Deutsch und Französisch; die erste ohne Präfix) |
 | `variant` | wird ohne Weiterleitung ausgeliefert, kanonisch bleibt die Hauptdomain (Stage, `shop.localhost`) |
 | `alias` | 301 auf die Hauptdomain der Website, der Pfad bleibt erhalten (`www.` ↔ ohne, alte Domains) |
 
 Jede Domain hat einen eigenen Schalter „https erzwingen“. Lokale Hosts (`localhost`, `*.localhost`, `*.test`,
 `127.*`) werden nie weitergeleitet.
 
-**Adresse einer Sprache:** Hat die Website eine Hauptdomain für genau diese Sprache, gilt diese Domain ohne Präfix.
-Sonst gilt die allgemeine Hauptdomain mit Präfix `/{code}`, und die Standardsprache bleibt ohne Präfix.
+**Adresse einer Sprache:** Es gilt die Hauptdomain für genau diese Sprache, dann eine, deren erste Sprache sie ist, dann
+eine, die sie auflistet, zuletzt die für alle Sprachen. Die erste Sprache einer Domain hat kein Präfix, die anderen `/{code}`.
 
 **Ohne Domains** gibt es eine Website mit allen Sprachen unter der aufgerufenen Adresse. Das funktioniert sofort.
 

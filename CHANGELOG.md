@@ -1,0 +1,20 @@
+# Changelog
+
+## 1.0.0-beta.1 – 2026-11-27
+
+Erste Fassung, hervorgegangen aus dem Routing von fluid und neu gedacht:
+
+- Websites und Domains (`#[AsSite]`, Hauptdomain auch je Sprache, Varianten, Aliase, https), Pfade je Website,
+  Landing-Pages und Spiegel, 404-Seite je Website.
+- Seiten-SEO (Titel, Beschreibung, Bild, noindex/nofollow, Canonical, Seite als Weiterleitung, Sitemap, Seitentyp),
+  Titel-Vorlage je Website.
+- Weiterleitungen mit 301/302/303/307/308/410, je Website, Ablaufdatum, Ketten aufgelöst, `#[AsRedirects]`, Test,
+  CSV-Import/-Export, Kurzlinks, 404-Protokoll ohne Scans.
+- Link-Schemata (`#[AsLinkScheme]`): `redaxo://`, `route://`, `media://`.
+- Datensätze mit eigener Adresse: Bedingungen (`#[Where]`), Veröffentlichungsdatum/-zeitraum (`#[Published]`),
+  Muster mit Relationen, Spalten je Sprache, Einhängepunkte (`#[Mount]`), Zusatzpfade, Profile im Backend.
+- Adressen je Sprache (`SlugRules`: Unicode, Ersetzungen), flaches Schema, Kategorien überspringen.
+- GEO: robots.txt mit KI-Crawler-Regeln, llms.txt/llms-full.txt, Markdown-Fassung jeder Seite, IndexNow.
+- Seitenkopf: hreflang nur gegenseitig, Robots `max-image-preview:large`, schema.org-Graph, Markdown-Link.
+- Sitemap je Host, kurze Media-Manager-Adressen, eine Anmeldung für alle Domains (Port von domain_sso).
+- Hinweise für Redakteure (`Advice`), Prüfung (`routes:check`), Backend-Seiten und SEO-Block in der Artikel-Seitenleiste.
