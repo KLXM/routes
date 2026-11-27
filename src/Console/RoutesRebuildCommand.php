@@ -21,7 +21,7 @@ final class RoutesRebuildCommand extends AbstractCommand
     {
         if ('' !== $source) {
             if (null === Sources::get($source)) {
-                $io->error(sprintf('Source "%s" doesn't exist. Available: %s', $source, implode(', ', array_keys(Sources::all())) ?: '–'));
+                $io->error(sprintf('Source "%s" does not exist. Available: %s', $source, implode(', ', array_keys(Sources::all())) ?: '–'));
 
                 return Command::FAILURE;
             }
