@@ -108,6 +108,23 @@ final class Sites
         return $best ?? self::main();
     }
 
+    /**
+     * Start points of the other websites that own pages (for menus of the main website: leave them out).
+     *
+     * @return list<int>
+     */
+    public static function foreignRoots(Site $except): array
+    {
+        $out = [];
+        foreach (self::all() as $site) {
+            if ($site->key !== $except->key && !$site->isMain() && !$site->mirror && $site->root > 0 && self::isActive($site)) {
+                $out[] = $site->root;
+            }
+        }
+
+        return $out;
+    }
+
     // ------------------------------------------------------------------ Domains
 
     /** @return list<Domain> */

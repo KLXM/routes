@@ -530,6 +530,22 @@ final class Router
         return self::$markdown;
     }
 
+    /** Language prefix of an address on the current website and domain: '' or e.g. '/en' */
+    public static function prefix(int $languageId): string
+    {
+        return Sites::prefix(self::site(), $languageId, self::$domain);
+    }
+
+    /**
+     * Language and rest of a path on the current website and domain.
+     *
+     * @return array{0: int, 1: string}
+     */
+    public static function splitLanguage(string $path): array
+    {
+        return Sites::splitLanguage($path, self::site(), self::$domain);
+    }
+
     /** Start page of a website */
     public static function home(Site $site): int
     {

@@ -101,7 +101,7 @@ abstract class TableSource extends RouteSource
                     }
                     $own = $this->value($row, 'canonical', $lang);
                     yield new RouteEntry(
-                        $this->key(), 0 === $n ? $id : $id . '@' . $n, $lang, $page,
+                        $this->key(), 0 === $n ? $id : $id . '~' . $n, $lang, $page,
                         ('' !== $mount->segment ? Routes::slugify($mount->segment, $lang) . '/' : '') . $slug,
                         params: [$c->param => $id],
                         modified: $this->modified($row),
@@ -380,10 +380,10 @@ abstract class TableSource extends RouteSource
         return null;
     }
 
-    /** ID of the record (without the mount suffix @n) */
+    /** ID of the record (without the mount suffix ~n) */
     protected function rowId(RouteEntry $entry): string
     {
-        $pos = strpos($entry->id, '@');
+        $pos = strpos($entry->id, '~');
 
         return false === $pos ? $entry->id : substr($entry->id, 0, $pos);
     }

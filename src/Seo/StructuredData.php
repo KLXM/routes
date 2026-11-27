@@ -2,12 +2,15 @@
 
 namespace Klxm\Routes\Seo;
 
+use Klxm\Routes\ExtensionPoint\Organization;
+use Klxm\Routes\ExtensionPoint\StructuredGraph;
 use Klxm\Routes\Router;
 use Klxm\Routes\Routes;
 use Klxm\Routes\Site;
 use Klxm\Routes\Sites;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\Category;
+use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Language\Language;
 
 use function array_filter;
@@ -41,7 +44,8 @@ final class StructuredData
         $url = $m->url ?? Router::canonical($article->id, $article->languageId);
         $isHome = $article->id === $homeId && null === Router::current()?->entry;
         $orgId = $home . '#organization';
-        $org = self::organization($site, $m, $home, $orgId);
+        $org = Extension::dispatch(new Organization(self::organization($site, $m, $home, $orgId), $site));
+        $org['@id'] = $orgId;
 
         $graph = [];
         $graph[] = $isHome ? $org : ['@type' => $org['@type'], '@id' => $orgId, 'name' => $org['name'], 'url' => $org['url']];
@@ -83,7 +87,7 @@ final class StructuredData
             $graph[] = $n;
         }
 
-        return $graph;
+        return array_values(Extension::dispatch(new StructuredGraph($graph, $article, $m, $site)));
     }
 
     /** @return array<string, mixed> */
