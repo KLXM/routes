@@ -4,6 +4,7 @@ namespace Klxm\Routes;
 
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Database\Sql;
+use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Language\Language;
 
 use function count;
@@ -60,6 +61,13 @@ final class Check
             }
             if ([] !== Sites::domainsOf($site) && null === Sites::primary($site, $site->defaultLanguage())) {
                 $add('warn', 'Domain', sprintf('„%s“ hat keine Hauptdomain für die Standardsprache.', $name));
+            }
+        }
+
+        // real files in public/ hide the addresses of routes
+        foreach (['robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt'] as $file) {
+            if (is_file(Path::frontend($file))) {
+                $add('error', 'Webserver', sprintf('public/%s ist eine echte Datei und überdeckt die Ausgabe von routes – bitte löschen.', $file));
             }
         }
 

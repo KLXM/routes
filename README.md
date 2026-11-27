@@ -91,6 +91,37 @@ php bin/console migrate
 Without any settings there is one website with all languages under the requested address. Websites, domains and
 redirects are managed under **AddOns → Adressen & SEO** or in code.
 
+## Web server
+
+routes resolves addresses itself, so the web server must pass every request without a file to `public/index.php`. The
+document root is always the `public` folder.
+
+**Apache:** the `public/.htaccess` of REDAXO 6 is enough.
+
+**nginx:**
+
+```nginx
+root /path/to/project/public;
+index index.php;
+
+location / {
+    try_files $uri $uri/ /index.php?$query_string;
+}
+# short Media Manager URLs (/media/{type}/{file}): don't stop with =404
+location /media/ {
+    try_files $uri /index.php?$query_string;
+    expires 30d;
+}
+```
+
+**Pitfalls**
+- Real files win: a `robots.txt`, `sitemap.xml` or `llms.txt` in `public/` hides the ones of routes. Delete them;
+  `routes:check` warns about it.
+- Rules that serve `.txt`, `.xml` or `.md` statically need the fallback to `/index.php?$query_string`.
+- Behind a proxy PHP must detect https (`X-Forwarded-Proto`), otherwise "force https" redirects endlessly.
+- All domains of an installation point to the same `public` folder (e.g. as domain aliases in Plesk).
+- routes doesn't send HSTS, because it can't be undone; set it in the web server if you want it.
+
 ## In the template
 
 ```php

@@ -93,6 +93,50 @@ php bin/console migrate
 Ohne weitere Einstellungen gibt es eine Website mit allen Sprachen unter der aufgerufenen Adresse. Websites, Domains
 und Weiterleitungen pflegen Sie unter **AddOns → Adressen & SEO** oder im Code.
 
+## Webserver
+
+routes löst Adressen selbst auf. Der Webserver muss deshalb alle Anfragen, zu denen es keine Datei gibt, an
+`public/index.php` geben. Die Wurzel ist immer der Ordner `public`.
+
+**Apache:** Die `public/.htaccess` von REDAXO 6 genügt.
+
+```apache
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
+```
+
+**nginx:**
+
+```nginx
+root /pfad/zum/projekt/public;
+index index.php;
+
+location / {
+    try_files $uri $uri/ /index.php?$query_string;
+}
+# Kurze Adressen des Media Managers (/media/{typ}/{datei}): nicht mit =404 abbrechen
+location /media/ {
+    try_files $uri /index.php?$query_string;
+    expires 30d;
+}
+location ~ \.php$ {
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    fastcgi_pass unix:/run/php/php8.5-fpm.sock;
+}
+```
+
+**Fallstricke**
+- Echte Dateien gewinnen: Liegen `robots.txt`, `sitemap.xml` oder `llms.txt` in `public/`, sieht routes die Anfrage
+  nie. Löschen Sie sie. `routes:check` warnt davor.
+- Regeln, die `.txt`, `.xml` oder `.md` statisch ausliefern (`location ~* \.(txt|xml|md)$ { try_files $uri =404; }`),
+  brauchen den Rückfall auf `/index.php?$query_string`.
+- Hinter einem Proxy muss PHP https erkennen (`X-Forwarded-Proto`), sonst leitet „https erzwingen“ endlos weiter.
+- Alle Domains einer Installation zeigen auf denselben Ordner `public`, zum Beispiel als Alias-Domains in Plesk.
+- HSTS setzt routes nicht, denn es lässt sich nicht zurücknehmen. Wer es will, setzt es im Webserver.
+
 ## Im Template
 
 ```php
