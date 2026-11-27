@@ -18,7 +18,7 @@ auch per Klasse konfigurierbar sein, das Backend ist optional. Das URL-AddOn „
 - [x] Schema/Install (Tabellen rex_routes_*), RoutesAddon, Rechte routes[seo|redirects|sites]
 - [x] Kurze Media-Manager-Adressen `/media/{typ}/{datei}`
 - [x] IndexNow (Schlüssel, Warteschlange, Cronjob, Befehl)
-- [ ] Prüfung (`routes:check`, Seite)
+- [x] Prüfung (`routes:check`, Seite)
 
 ## Quellen („URL-AddOn in seine Schranken verweisen“)
 Bedingungen je Tabelle, per Klasse **und** als Profil im Backend:
@@ -42,8 +42,8 @@ Bedingungen je Tabelle, per Klasse **und** als Profil im Backend:
 - [x] fluid: Domain-Wechsler (Websites/Domains, „angemeldet“-Punkt), Bearbeiten auf jeder Domain
 
 ## Backend (optional)
-- [ ] Websites & Domains, Weiterleitungen (+404, Import/Export, Test), Prüfung, Einstellungen, Hilfe
-- [ ] Seitenleiste beim Artikel (ContentPageSidebar): SEO-Felder und Adresse
+- [x] Websites & Domains, Weiterleitungen (+404, Import/Export, Test), Prüfung, Einstellungen, Hilfe
+- [x] Seitenleiste beim Artikel (ContentPageSidebar): SEO-Felder und Adresse
 
 ## fluid umstellen
 - [x] fluid verlangt klxm/routes, src/Routing entfernen, 44 Dateien anpassen (Router::landing → Router::site …)
@@ -52,4 +52,15 @@ Bedingungen je Tabelle, per Klasse **und** als Profil im Backend:
 
 ## Abschluss
 - [ ] Tests (PHPUnit: Redirects::pick, Sites::splitLanguage/prefix, Bedingungen), PHPStan 6, php-cs-fixer
-- [ ] README de/en, docs, GitHub KLXM/routes („REDAXO 6 AddOn :: …“), Beta-Tag, Demo
+- [x] README de/en, docs, GitHub KLXM/routes („REDAXO 6 AddOn :: …“), Beta-Tag, Demo
+
+## Stand 27.11.2026, 23 Uhr
+- Veröffentlicht: KLXM/routes 1.0.0-beta.2, fluid 1.0.0-beta.18, live auf fluid.klxm.de (Migration gelaufen, 80/80 Adressen).
+- Neu dazu: Advice (Hinweise für Redakteure, fluid „SEO & KI“), Domains für ausgewählte Sprachen, Webserver-Doku.
+- Offen:
+  - PHPUnit-Tests (Redirects::pick, Sites::primary/prefix/splitLanguage, SlugRules, TableSource-Bedingungen)
+  - Backend-Seiten im Browser prüfen (nur ohne Login getestet: Syntax/APIs)
+  - SSO mit echtem Login über zwei Domains testen (Tickets per Skript geprüft)
+  - PHPStan-Typangaben (no value type …) nachziehen
+  - Profile-Oberfläche im Backend (ProfileSource::store gibt es, Formular fehlt)
+  - fluid: alte Tabellen rex_fluid_route* in einer späteren Version entfernen
