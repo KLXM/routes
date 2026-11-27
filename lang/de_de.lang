@@ -1,0 +1,5 @@
+routes_title = Adressen & SEO
+routes_perm_base = Adressen & SEO: Prüfung und 404-Protokoll sehen
+routes_perm_seo = Adressen & SEO: SEO-Einstellungen der Seiten ändern
+routes_perm_redirects = Adressen & SEO: Weiterleitungen und Kurzlinks pflegen
+routes_perm_sites = Adressen & SEO: Websites, Domains und Einstellungen ändern

@@ -1,0 +1,15 @@
+<?php
+
+namespace Klxm\Routes;
+
+/**
+ * Base class for websites from code, see {@see AsSite}.
+ *
+ * `config()` returns: root (page ID, 0 = main website), single, mirror, notfound, languages (list of IDs, first =
+ * default), domains (host => options role/language/https or just the host) and settings ({@see SiteSettings}).
+ */
+abstract class SiteDefinition
+{
+    /** @return array<string, mixed> */
+    abstract public function config(): array;
+}

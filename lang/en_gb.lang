@@ -1,0 +1,5 @@
+routes_title = Addresses & SEO
+routes_perm_base = Addresses & SEO: see the check and the 404 log
+routes_perm_seo = Addresses & SEO: change the SEO settings of pages
+routes_perm_redirects = Addresses & SEO: manage redirects and shortlinks
+routes_perm_sites = Addresses & SEO: change websites, domains and their settings

@@ -1,0 +1,44 @@
+{
+    "name": "klxm/routes",
+    "description": "Clean URLs, multiple websites and domains, SEO and GEO for REDAXO 6: stable addresses, redirects, sitemap, robots.txt, llms.txt, Markdown versions, schema.org, IndexNow, records with conditions and login across all domains",
+    "type": "redaxo-addon",
+    "license": "MIT",
+    "keywords": ["redaxo", "redaxo-addon", "redaxo6", "seo", "geo", "rewrite", "urls", "multidomain", "sitemap", "llms-txt"],
+    "homepage": "https://klxm.de",
+    "authors": [
+        {"name": "Thomas Skerbis", "homepage": "https://github.com/skerbis", "role": "Lead"},
+        {"name": "KLXM Crossmedia GmbH", "homepage": "https://klxm.de"}
+    ],
+    "support": {
+        "issues": "https://github.com/KLXM/routes/issues",
+        "source": "https://github.com/KLXM/routes"
+    },
+    "require": {
+        "php": "^8.5",
+        "redaxo/core": "^6.0@dev"
+    },
+    "require-dev": {
+        "redaxo/php-cs-fixer-config": "^3.1"
+    },
+    "suggest": {
+        "klxm/klxm_meta": "Alt texts of images in Open Graph"
+    },
+    "autoload": {
+        "psr-4": {
+            "Klxm\\Routes\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Klxm\\Routes\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "redaxo": {
+            "addon-class": "Klxm\\Routes\\RoutesAddon"
+        },
+        "branch-alias": {
+            "dev-main": "1.x-dev"
+        }
+    }
+}
