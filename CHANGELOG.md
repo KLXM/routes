@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-beta.2 – 2026-11-27
+
+- Sperren die Regeln der robots.txt die ganze Website (z. B. eigener Text), gilt sie überall als gesperrt: noindex im
+  Seitenkopf, keine llms.txt, keine Meldung an IndexNow.
+- Linkvorschauen bei gesperrter Website standardmäßig aus (`previews`), `Robots::previewRules()` und `Robots::blocksAll()`
+  für eigene Regeln.
+
 ## 1.0.0-beta.1 – 2026-11-27
 
 Erste Fassung, hervorgegangen aus dem Routing von fluid und neu gedacht:

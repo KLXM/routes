@@ -7,6 +7,7 @@ use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
 
 use function implode;
+use function preg_match;
 use function stripos;
 use function trim;
 
@@ -25,25 +26,49 @@ final class Robots
     public const array PREVIEW_BOTS = ['facebookexternalhit', 'Facebot', 'LinkedInBot', 'Twitterbot', 'Slackbot-LinkExpanding', 'Slackbot',
         'WhatsApp', 'TelegramBot', 'Discordbot', 'Mastodon', 'Pinterestbot', 'SkypeUriPreview', 'Applebot'];
 
-    /** Is the website closed for search engines on this domain (setting or variant/stage domain)? */
+    /** @var array<string, bool> */
+    private static array $closed = [];
+
+    /**
+     * Is the website closed for search engines on this domain? Setting „gesperrt“, a variant (stage) domain – or rules
+     * (own text, extension point) that disallow everything for all bots.
+     */
     public static function locked(Site $site, ?Domain $domain): bool
     {
-        return $site->settings->locked || DomainRole::Variant === $domain?->role;
+        if ($site->settings->locked || DomainRole::Variant === $domain?->role) {
+            return true;
+        }
+        $key = $site->key . '|' . ($domain->host ?? '');
+
+        return self::$closed[$key] ??= self::blocksAll(trim((string) Extension::dispatch(new RobotsTxt(self::DEFAULT . ('' !== $site->settings->robots ? "\n\n" . $site->settings->robots : ''), 'rules', $site, $domain))));
+    }
+
+    /** Do the rules disallow everything for all bots (`User-agent: *` … `Disallow: /`)? */
+    public static function blocksAll(string $rules): bool
+    {
+        return 1 === preg_match('~^User-agent:\s*\*\s*\R(?:(?!User-agent).*\R)*?Disallow:\s*/\s*$~mi', $rules . "\n");
+    }
+
+    /** Rules for link previews (Facebook, LinkedIn …) when the website is otherwise locked */
+    public static function previewRules(): string
+    {
+        return "# Linkvorschau beim Teilen (keine Suchmaschinen)\nUser-agent: " . implode("\nUser-agent: ", self::PREVIEW_BOTS)
+            . "\nDisallow: " . Router::base() . "/redaxo/\nAllow: /";
     }
 
     public static function text(Site $site, ?Domain $domain): string
     {
         $base = Router::base();
-        $rules = self::locked($site, $domain) ? "User-agent: *\nDisallow: /" : self::DEFAULT;
+        $closed = $site->settings->locked || DomainRole::Variant === $domain?->role;
+        $rules = $closed ? "User-agent: *\nDisallow: /" : self::DEFAULT;
         if ('' !== $site->settings->robots) {
             $rules .= "\n\n" . $site->settings->robots;
         }
         $rules = trim((string) Extension::dispatch(new RobotsTxt($rules, 'rules', $site, $domain)));
 
-        if (self::locked($site, $domain)) {
+        if ($closed || self::blocksAll($rules)) {
             if ($site->settings->previews && !self::mentionsPreviewBot($rules)) {
-                $rules .= "\n\n# Linkvorschau beim Teilen (keine Suchmaschinen)\nUser-agent: " . implode("\nUser-agent: ", self::PREVIEW_BOTS)
-                    . "\nDisallow: " . $base . "/redaxo/\nAllow: /";
+                $rules .= "\n\n" . self::previewRules();
             }
         } elseif ([] !== ($bots = $site->settings->ai->blocked())) {
             $rules .= "\n\n# " . (AiCrawlers::Training === $site->settings->ai ? 'KI-Training gesperrt, KI-Antworten erlaubt' : 'KI-Crawler gesperrt')

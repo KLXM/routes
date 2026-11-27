@@ -44,7 +44,7 @@ final readonly class SiteSettings
         public string $robots = '',
         public AiCrawlers $ai = AiCrawlers::Allow,
         public bool $locked = false,
-        public bool $previews = true,
+        public bool $previews = false,
         public bool $llms = true,
         public bool $llmsFull = false,
         public bool $markdown = true,
