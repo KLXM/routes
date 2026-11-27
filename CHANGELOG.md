@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.3 – 2026-11-27
+
+- Deutsch und Englisch durchgehend: Hinweise für Redakteure, Prüfung, Backend-Seiten, SEO-Block, Fehlermeldungen. Konsole, robots.txt, llms.txt und Markdown auf Englisch.
+
 ## 1.0.0-beta.2 – 2026-11-27
 
 - Sperren die Regeln der robots.txt die ganze Website (z. B. eigener Text), gilt sie überall als gesperrt: noindex im
