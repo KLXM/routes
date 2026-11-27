@@ -14,6 +14,7 @@ use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\AsExtension;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Security\CsrfToken;
+use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Html;
 
@@ -45,14 +46,14 @@ final class SeoSidebar
                 $hints .= '<li><b>' . escape($h['topic']) . ':</b> ' . escape($h['text']) . '</li>';
             }
         }
-        $body = '<p><strong style="font-size:1.6em">' . $advice['score'] . '</strong> von 100</p>'
-            . ('' !== $hints ? '<ul class="rex-docs-content">' . $hints . '</ul>' : '<p>Keine offenen Punkte.</p>');
+        $body = '<p>' . I18n::rawMsg('routes_score', '<strong style="font-size:1.6em">' . $advice['score'] . '</strong>') . '</p>'
+            . ('' !== $hints ? '<ul class="rex-docs-content">' . $hints . '</ul>' : '<p>' . I18n::msg('routes_advice_none') . '</p>');
         if (Perm::has($user, Perm::SEO)) {
             $body .= self::form($article);
         }
 
         return $ep->subject . ('' !== $msg ? '<p class="rex-field-note">' . escape($msg) . '</p>' : '')
-            . new Section(title: 'SEO & KI', body: Html::raw($body), collapsible: true, collapsed: $advice['score'] >= 85)->render();
+            . new Section(title: I18n::msg('routes_seo'), body: Html::raw($body), collapsible: true, collapsed: $advice['score'] >= 85)->render();
     }
 
     private static function form(Article $article): string
@@ -71,16 +72,16 @@ final class SeoSidebar
 
         return '<form method="post" action="' . escape(Request::server('REQUEST_URI', 'string', '')) . '">' . CsrfToken::factory(self::CSRF)->getHiddenField()
             . '<input type="hidden" name="routes_seo[save]" value="1">'
-            . (Article::getSiteStartArticleId() !== $article->id ? $field('Adresse (Slug)', '<input class="rex-input" name="routes_seo[slug]" value="' . escape((string) Routes::slug($article->id, $article->languageId)) . '">') : '')
-            . $field('Titel für Suchmaschinen', '<input class="rex-input" name="routes_seo[title]" maxlength="191" value="' . escape($s->title) . '">')
-            . $field('Beschreibung', '<textarea class="rex-input" name="routes_seo[description]" rows="3" maxlength="400">' . escape($s->description) . '</textarea>')
-            . $field('Bild (Medienpool-Datei)', '<input class="rex-input" name="routes_seo[image]" value="' . escape($s->image) . '">')
-            . $check('noindex', $s->noindex, 'Nicht indexieren') . $check('nofollow', $s->nofollow, 'Links nicht folgen') . $check('no_sitemap', !$s->sitemap, 'Nicht in Sitemap und llms.txt')
-            . $field('Kanonische Adresse', '<input class="rex-input" name="routes_seo[canonical]" value="' . escape($s->canonical) . '" placeholder="redaxo://12 oder https://…">')
-            . $field('Weiterleitung auf', '<input class="rex-input" name="routes_seo[redirect]" value="' . escape($s->redirect) . '" placeholder="redaxo://12, /pfad, https://…">')
+            . (Article::getSiteStartArticleId() !== $article->id ? $field(I18n::msg('routes_slug'), '<input class="rex-input" name="routes_seo[slug]" value="' . escape((string) Routes::slug($article->id, $article->languageId)) . '">') : '')
+            . $field(I18n::msg('routes_seo_title'), '<input class="rex-input" name="routes_seo[title]" maxlength="191" value="' . escape($s->title) . '">')
+            . $field(I18n::msg('routes_seo_description'), '<textarea class="rex-input" name="routes_seo[description]" rows="3" maxlength="400">' . escape($s->description) . '</textarea>')
+            . $field(I18n::msg('routes_seo_image'), '<input class="rex-input" name="routes_seo[image]" value="' . escape($s->image) . '">')
+            . $check('noindex', $s->noindex, I18n::msg('routes_noindex')) . $check('nofollow', $s->nofollow, I18n::msg('routes_nofollow')) . $check('no_sitemap', !$s->sitemap, I18n::msg('routes_no_sitemap'))
+            . $field(I18n::msg('routes_canonical'), '<input class="rex-input" name="routes_seo[canonical]" value="' . escape($s->canonical) . '" placeholder="redaxo://12 oder https://…">')
+            . $field(I18n::msg('routes_page_redirect'), '<input class="rex-input" name="routes_seo[redirect]" value="' . escape($s->redirect) . '" placeholder="redaxo://12, /pfad, https://…">')
             . $field('Code', '<select class="rex-input" name="routes_seo[redirectCode]">' . $codes . '</select>')
-            . $field('Seitentyp (schema.org)', '<select class="rex-input" name="routes_seo[type]">' . $types . '</select>')
-            . '<p><button class="rex-button" data-variant="primary" type="submit">Speichern</button></p></form>';
+            . $field(I18n::msg('routes_page_type'), '<select class="rex-input" name="routes_seo[type]">' . $types . '</select>')
+            . '<p><button class="rex-button" data-variant="primary" type="submit">' . I18n::msg('routes_save') . '</button></p></form>';
     }
 
     private static function save(Article $article): string
@@ -90,7 +91,7 @@ final class SeoSidebar
             return '';
         }
         if (!CsrfToken::factory(self::CSRF)->isValid()) {
-            return 'Sicherheits-Token ungültig – bitte erneut speichern.';
+            return I18n::msg('csrf_token_invalid');
         }
         $link = static fn (string $t): string => 1 === preg_match('~^\d+$~', trim($t)) ? 'redaxo://' . trim($t) : trim($t);
         Pages::save($article->id, $article->languageId, PageSettings::fromArray([
@@ -104,6 +105,6 @@ final class SeoSidebar
             Routes::setAddress($article->id, $article->languageId, $slug, Routes::options($article->id, $article->languageId)->ownPath);
         }
 
-        return 'SEO-Einstellungen gespeichert.';
+        return I18n::msg('routes_seo_saved');
     }
 }

@@ -83,38 +83,38 @@ $siteForm = static function (?Site $site) use ($form, $check): string {
     }
     $ai = '';
     foreach (AiCrawlers::cases() as $c) {
-        $ai .= '<option value="' . $c->value . '"' . ($s->ai === $c ? ' selected' : '') . '>' . ['allow' => 'Alle erlauben', 'training' => 'Training sperren, Antworten erlauben', 'all' => 'Alle sperren'][$c->value] . '</option>';
+        $ai .= '<option value="' . $c->value . '"' . ($s->ai === $c ? ' selected' : '') . '>' . I18n::msg('routes_ai_' . $c->value) . '</option>';
     }
     $main = null !== $site && $site->isMain();
     $inner = '<input type="hidden" name="key" value="' . escape($site->key ?? '') . '"><table class="rex-table"><tbody>'
-        . (null === $site ? '<tr><th>Kennung</th><td><input class="rex-input" name="new_key" required pattern="[a-z0-9][a-z0-9_-]{0,63}" placeholder="shop"></td></tr>' : '')
-        . '<tr><th>Name</th><td><input class="rex-input" name="name" value="' . escape($site->name ?? '') . '"' . $d . '></td></tr>'
-        . ($main ? '' : '<tr><th>Startpunkt (Artikel-ID)</th><td><input class="rex-input" type="number" name="root" value="' . ($site->root ?? '') . '" required' . $d . '><br>'
-            . $check('single', $site->single ?? false, 'Nur diese Seite (Landing-Page)', $dis) . $check('mirror', $site->mirror ?? false, 'Spiegel – kanonisch bleibt die Haupt-Website', $dis) . '</td></tr>')
-        . '<tr><th>404-Seite (Artikel-ID)</th><td><input class="rex-input" type="number" name="notfound" value="' . ($site?->notFound ?? '') . '"' . $d . '></td></tr>'
-        . '<tr><th>Sprachen</th><td>' . $langs . '</td></tr>'
-        . '<tr><th>Titel-Vorlage</th><td><input class="rex-input" name="s[title]" value="' . escape($s->title) . '"' . $d . '><p class="rex-field-note">{title} {sep} {site} {parent} {lang} {domain}</p></td></tr>'
-        . '<tr><th>Beschreibung</th><td><textarea class="rex-input" name="s[description]" rows="2"' . $d . '>' . escape($s->description) . '</textarea></td></tr>'
-        . '<tr><th>KI-Crawler</th><td><select class="rex-input" name="s[ai]"' . $d . '>' . $ai . '</select></td></tr>'
-        . '<tr><th>GEO &amp; SEO</th><td>' . $check('s[llms]', $s->llms, '/llms.txt', $dis) . $check('s[llmsFull]', $s->llmsFull, '/llms-full.txt', $dis) . $check('s[markdown]', $s->markdown, 'Markdown-Fassung (/seite.md)', $dis)
-            . $check('s[locked]', $s->locked, 'Für Suchmaschinen gesperrt', $dis) . $check('s[previews]', $s->previews, 'Linkvorschau trotzdem erlauben', $dis)
-            . $check('s[flat]', $s->flat, 'Alle Seiten auf einer Ebene', $dis) . $check('s[indexNow]', $s->indexNow, 'IndexNow', $dis) . '</td></tr>'
-        . '<tr><th>Kategorien überspringen</th><td><select class="rex-input" name="s[skipCategories]"' . $d . '><option value="0">nie</option><option value="1"' . (1 === $s->skipCategories ? ' selected' : '') . '>ohne Inhalt</option><option value="2"' . (2 === $s->skipCategories ? ' selected' : '') . '>immer</option></select></td></tr>'
+        . (null === $site ? '<tr><th>' . I18n::msg('routes_key') . '</th><td><input class="rex-input" name="new_key" required pattern="[a-z0-9][a-z0-9_-]{0,63}" placeholder="shop"></td></tr>' : '')
+        . '<tr><th>' . I18n::msg('routes_name') . '</th><td><input class="rex-input" name="name" value="' . escape($site->name ?? '') . '"' . $d . '></td></tr>'
+        . ($main ? '' : '<tr><th>' . I18n::msg('routes_root') . '</th><td><input class="rex-input" type="number" name="root" value="' . ($site->root ?? '') . '" required' . $d . '><br>'
+            . $check('single', $site->single ?? false, I18n::msg('routes_single'), $dis) . $check('mirror', $site->mirror ?? false, I18n::msg('routes_mirror'), $dis) . '</td></tr>')
+        . '<tr><th>' . I18n::msg('routes_notfound') . '</th><td><input class="rex-input" type="number" name="notfound" value="' . ($site?->notFound ?? '') . '"' . $d . '></td></tr>'
+        . '<tr><th>' . I18n::msg('routes_languages') . '</th><td>' . $langs . '</td></tr>'
+        . '<tr><th>' . I18n::msg('routes_title_template') . '</th><td><input class="rex-input" name="s[title]" value="' . escape($s->title) . '"' . $d . '><p class="rex-field-note">{title} {sep} {site} {parent} {lang} {domain}</p></td></tr>'
+        . '<tr><th>' . I18n::msg('routes_site_description') . '</th><td><textarea class="rex-input" name="s[description]" rows="2"' . $d . '>' . escape($s->description) . '</textarea></td></tr>'
+        . '<tr><th>' . I18n::msg('routes_ai_crawlers') . '</th><td><select class="rex-input" name="s[ai]"' . $d . '>' . $ai . '</select></td></tr>'
+        . '<tr><th>GEO &amp; SEO</th><td>' . $check('s[llms]', $s->llms, '/llms.txt', $dis) . $check('s[llmsFull]', $s->llmsFull, '/llms-full.txt', $dis) . $check('s[markdown]', $s->markdown, I18n::msg('routes_markdown'), $dis)
+            . $check('s[locked]', $s->locked, I18n::msg('routes_locked'), $dis) . $check('s[previews]', $s->previews, I18n::msg('routes_previews'), $dis)
+            . $check('s[flat]', $s->flat, I18n::msg('routes_flat'), $dis) . $check('s[indexNow]', $s->indexNow, 'IndexNow', $dis) . '</td></tr>'
+        . '<tr><th>' . I18n::msg('routes_skip_categories') . '</th><td><select class="rex-input" name="s[skipCategories]"' . $d . '><option value="0">' . I18n::msg('routes_skip_never') . '</option><option value="1"' . (1 === $s->skipCategories ? ' selected' : '') . '>' . I18n::msg('routes_skip_empty') . '</option><option value="2"' . (2 === $s->skipCategories ? ' selected' : '') . '>' . I18n::msg('routes_skip_always') . '</option></select></td></tr>'
         . '<tr><th>robots.txt</th><td><textarea class="rex-input" name="s[robots]" rows="3"' . $d . '>' . escape($s->robots) . '</textarea></td></tr>'
         . '</tbody></table>';
 
-    return $dis ? $inner . '<p class="rex-field-note">Im Code festgelegt (' . escape((string) $site->class) . ').</p>'
-        : $form('site_save', $inner, '<p><button class="rex-button" data-variant="primary" type="submit">' . I18n::msg('routes_saved') . '</button></p>');
+    return $dis ? $inner . '<p class="rex-field-note">' . I18n::msg('routes_from_code', (string) $site->class) . '</p>'
+        : $form('site_save', $inner, '<p><button class="rex-button" data-variant="primary" type="submit">' . I18n::msg('routes_save') . '</button></p>');
 };
 
 foreach (Sites::all() as $site) {
-    $domains = '<table class="rex-table"><thead><tr><th>Domain</th><th>Rolle</th><th>Sprache</th><th>https</th><th></th></tr></thead><tbody>';
+    $domains = '<table class="rex-table"><thead><tr><th>' . I18n::msg('routes_domain') . '</th><th>' . I18n::msg('routes_role') . '</th><th>' . I18n::msg('routes_languages') . '</th><th>https</th><th></th></tr></thead><tbody>';
     foreach (Sites::domainsOf($site) as $dm) {
-        $domains .= '<tr><td>' . escape($dm->host) . '</td><td>' . $dm->role->value . '</td><td>' . escape([] !== $dm->languages ? implode(', ', array_map(static fn (int $id): string => Language::get($id)->name ?? (string) $id, $dm->languages)) : 'alle') . '</td><td>' . ($dm->https ? '✓' : '–') . '</td><td>'
+        $domains .= '<tr><td>' . escape($dm->host) . '</td><td>' . $dm->role->value . '</td><td>' . escape([] !== $dm->languages ? implode(', ', array_map(static fn (int $id): string => Language::get($id)->name ?? (string) $id, $dm->languages)) : I18n::msg('routes_all')) . '</td><td>' . ($dm->https ? '✓' : '–') . '</td><td>'
             . ($site->isCode() ? '' : $form('domain_delete', '<input type="hidden" name="id" value="' . $dm->id . '"><button class="rex-button" data-size="sm" type="submit">✕</button>')) . '</td></tr>';
     }
     $langs = '';
-    $defaults = '<option value="0">Standard der Website</option>';
+    $defaults = '<option value="0">' . I18n::msg('routes_site_default_language') . '</option>';
     foreach (Language::getAll() as $l) {
         if ($site->hasLanguage($l->id)) {
             $langs .= '<label><input type="checkbox" name="languages[]" value="' . $l->id . '"> ' . escape($l->name) . '</label> ';
@@ -122,9 +122,9 @@ foreach (Sites::all() as $site) {
         }
     }
     $domains .= '</tbody></table>' . ($site->isCode() ? '' : $form('domain_save', '<input type="hidden" name="site" value="' . escape($site->key) . '">'
-        . '<input class="rex-input" name="host" placeholder="www.beispiel.de" required> <select class="rex-input" name="role"><option value="primary">Hauptdomain</option><option value="variant">Variante</option><option value="alias">Alias</option></select> '
-        . '<br>Sprachen (keine = alle): ' . $langs . ' · ohne Präfix: <select class="rex-input" name="default_language">' . $defaults . '</select> <label><input type="checkbox" name="https" value="1" checked> https</label> <button class="rex-button" type="submit">Domain hinzufügen</button>'));
-    $options = $site->isMain() || $site->isCode() ? '' : $form('site_delete', '<input type="hidden" name="key" value="' . escape($site->key) . '"><button class="rex-button" data-size="sm" data-variant="danger" type="submit" data-confirm="Website entfernen?">Entfernen</button>');
-    echo new Section(title: ('' !== $site->name ? $site->name : $site->key) . ' (' . $site->key . ')', options: Html::raw($options), body: Html::raw($siteForm($site) . '<h3>Domains</h3>' . $domains), collapsible: true, collapsed: !$site->isMain())->render();
+        . '<input class="rex-input" name="host" placeholder="www.beispiel.de" required> <select class="rex-input" name="role"><option value="primary">' . I18n::msg('routes_role_primary') . '</option><option value="variant">' . I18n::msg('routes_role_variant') . '</option><option value="alias">' . I18n::msg('routes_role_alias') . '</option></select> '
+        . '<br>' . I18n::msg('routes_domain_languages') . ' ' . $langs . ' · ' . I18n::msg('routes_no_prefix') . ' <select class="rex-input" name="default_language">' . $defaults . '</select> <label><input type="checkbox" name="https" value="1" checked> https</label> <button class="rex-button" type="submit">' . I18n::msg('routes_domain_add') . '</button>'));
+    $options = $site->isMain() || $site->isCode() ? '' : $form('site_delete', '<input type="hidden" name="key" value="' . escape($site->key) . '"><button class="rex-button" data-size="sm" data-variant="danger" type="submit" data-confirm="' . I18n::msg('routes_site_delete_confirm') . '">' . I18n::msg('routes_delete') . '</button>');
+    echo new Section(title: ('' !== $site->name ? $site->name : $site->key) . ' (' . $site->key . ')', options: Html::raw($options), body: Html::raw($siteForm($site) . '<h3>' . I18n::msg('routes_domains') . '</h3>' . $domains), collapsible: true, collapsed: !$site->isMain())->render();
 }
-echo new Section(title: 'Neue Website', body: Html::raw($siteForm(null)), collapsible: true, collapsed: true)->render();
+echo new Section(title: I18n::msg('routes_site_new'), body: Html::raw($siteForm(null)), collapsible: true, collapsed: true)->render();

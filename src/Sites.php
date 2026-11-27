@@ -6,6 +6,7 @@ use InvalidArgumentException;
 use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Language\Language;
+use Redaxo\Core\Translation\I18n;
 use RuntimeException;
 use Throwable;
 
@@ -248,10 +249,10 @@ final class Sites
     public static function save(Site $site): void
     {
         if (!preg_match(self::KEY_PATTERN, $site->key)) {
-            throw new InvalidArgumentException('Ungültige Kennung „' . $site->key . '“.');
+            throw new InvalidArgumentException(I18n::msg('routes_error_key', $site->key));
         }
         if (self::get($site->key)?->isCode()) {
-            throw new RuntimeException('Die Website „' . $site->key . '“ ist im Code festgelegt.');
+            throw new RuntimeException(I18n::msg('routes_error_site_code', $site->key));
         }
         Sql::factory()->setQuery(
             'INSERT INTO ' . self::TABLE . ' (`key`, name, root_id, single, mirror, notfound_id, languages, settings) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -266,7 +267,7 @@ final class Sites
     public static function delete(string $key): void
     {
         if (Site::MAIN === $key || self::get($key)?->isCode()) {
-            throw new RuntimeException('Diese Website lässt sich nicht löschen.');
+            throw new RuntimeException(I18n::msg('routes_error_site_delete'));
         }
         Sql::factory()->setQuery('DELETE FROM ' . self::TABLE . ' WHERE `key` = ?', [$key]);
         Sql::factory()->setQuery('DELETE FROM ' . self::DOMAIN_TABLE . ' WHERE site = ?', [$key]);
@@ -278,15 +279,15 @@ final class Sites
     {
         $host = self::host($d->host);
         if ('' === $host || !preg_match('~^[a-z0-9.-]+$~', $host)) {
-            throw new InvalidArgumentException('Bitte eine Domain wie „www.beispiel.de“ angeben.');
+            throw new InvalidArgumentException(I18n::msg('routes_error_host'));
         }
-        $site = self::get($d->site) ?? throw new InvalidArgumentException('Unbekannte Website „' . $d->site . '“.');
+        $site = self::get($d->site) ?? throw new InvalidArgumentException(I18n::msg('routes_error_site_unknown', $d->site));
         if ($site->isCode()) {
-            throw new RuntimeException('Die Domains der Website „' . $site->key . '“ sind im Code festgelegt.');
+            throw new RuntimeException(I18n::msg('routes_error_domains_code', $site->key));
         }
         $sql = Sql::factory();
         if ([] !== $sql->getArray('SELECT id FROM ' . self::DOMAIN_TABLE . ' WHERE host = ? AND id <> ?', [$host, $d->id])) {
-            throw new InvalidArgumentException('Die Domain „' . $host . '“ ist schon eingetragen.');
+            throw new InvalidArgumentException(I18n::msg('routes_error_host_taken', $host));
         }
         $sql->setTable(self::DOMAIN_TABLE)->setValues([
             'host' => $host, 'site' => $site->key, 'role' => $d->role->value,

@@ -3,6 +3,7 @@
 namespace Klxm\Routes\Attribute;
 
 use Attribute;
+use Redaxo\Core\Translation\I18n;
 
 /** Column: Nicht indexieren */
 #[Attribute(Attribute::TARGET_CLASS)]
@@ -20,6 +21,6 @@ final readonly class Noindex extends MetaColumn
 
     public function defaultLabel(): string
     {
-        return 'Nicht indexieren';
+        return I18n::msg('routes_column_noindex');
     }
 }

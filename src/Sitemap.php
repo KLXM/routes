@@ -189,17 +189,17 @@ final class Sitemap
             <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:s="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
             <xsl:output method="html" encoding="UTF-8" indent="yes"/>
             <xsl:template match="/">
-            <html lang="de"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex"/><title>Sitemap</title>
+            <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex"/><title>Sitemap</title>
             <style>body{font:15px/1.5 system-ui,sans-serif;margin:2rem auto;max-width:1100px;padding:0 1rem;color:#1f2937}h1{font-size:1.4rem}p{color:#6b7280}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid #e5e7eb;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#6b7280}a{color:#2563eb;word-break:break-all}td.n{white-space:nowrap;color:#6b7280}</style></head><body>
             <h1>Sitemap</h1>
             <xsl:choose>
             <xsl:when test="s:sitemapindex">
-            <p><xsl:value-of select="count(s:sitemapindex/s:sitemap)"/> Teile</p>
-            <table><tr><th>Teil</th></tr><xsl:for-each select="s:sitemapindex/s:sitemap"><tr><td><a href="{s:loc}"><xsl:value-of select="s:loc"/></a></td></tr></xsl:for-each></table>
+            <p><xsl:value-of select="count(s:sitemapindex/s:sitemap)"/> parts</p>
+            <table><tr><th>Part</th></tr><xsl:for-each select="s:sitemapindex/s:sitemap"><tr><td><a href="{s:loc}"><xsl:value-of select="s:loc"/></a></td></tr></xsl:for-each></table>
             </xsl:when>
             <xsl:otherwise>
-            <p><xsl:value-of select="count(s:urlset/s:url)"/> Adressen – diese Ansicht ist für Menschen, Suchmaschinen lesen das XML.</p>
-            <table><tr><th>Adresse</th><th>Bilder</th><th>Geändert</th></tr>
+            <p><xsl:value-of select="count(s:urlset/s:url)"/> addresses – this view is for people, search engines read the XML.</p>
+            <table><tr><th>Address</th><th>Images</th><th>Modified</th></tr>
             <xsl:for-each select="s:urlset/s:url"><tr><td><a href="{s:loc}"><xsl:value-of select="s:loc"/></a></td><td class="n"><xsl:value-of select="count(image:image)"/></td><td class="n"><xsl:if test="s:lastmod"><xsl:value-of select="concat(substring(s:lastmod, 9, 2), '.', substring(s:lastmod, 6, 2), '.', substring(s:lastmod, 1, 4), ' ', substring(s:lastmod, 12, 5))"/></xsl:if></td></tr></xsl:for-each>
             </table>
             </xsl:otherwise>

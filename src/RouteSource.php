@@ -92,7 +92,7 @@ abstract class RouteSource
      */
     public function save(RouteEntry $entry, array $values): void
     {
-        throw new LogicException(sprintf('Die Quelle „%s“ lässt sich nicht bearbeiten.', $this->key()));
+        throw new LogicException(sprintf('The source "%s" is read-only.', $this->key()));
     }
 
     private function attribute(): AsRouteSource
@@ -100,7 +100,7 @@ abstract class RouteSource
         if (null === $this->attribute) {
             $attrs = new ReflectionClass($this)->getAttributes(AsRouteSource::class);
             if (!$attrs) {
-                throw new LogicException(sprintf('%s braucht #[AsRouteSource] oder eine eigene key()-Methode.', static::class));
+                throw new LogicException(sprintf('%s needs #[AsRouteSource] or its own key() method.', static::class));
             }
             $this->attribute = $attrs[0]->newInstance();
         }

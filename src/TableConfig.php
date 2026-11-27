@@ -59,7 +59,7 @@ final readonly class TableConfig
     ) {
         foreach ([$table, $id, ...array_map(static fn (Join $j): string => $j->table, $joins)] as $name) {
             if (!preg_match('~^[a-zA-Z0-9_]+$~', $name)) {
-                throw new LogicException(sprintf('Ungültiger Tabellen- oder Spaltenname „%s“.', $name));
+                throw new LogicException(sprintf('Invalid table or column name "%s".', $name));
             }
         }
     }
@@ -69,7 +69,7 @@ final readonly class TableConfig
     {
         $ref = new ReflectionClass($class);
         $t = ($ref->getAttributes(FromTable::class)[0] ?? null)?->newInstance()
-            ?? throw new LogicException(sprintf('%s braucht #[FromTable(…)].', $ref->getName()));
+            ?? throw new LogicException(sprintf('%s needs #[FromTable(…)].', $ref->getName()));
         $mounts = [];
         if ($t->page > 0) {
             $mounts[] = new Mount($t->page);

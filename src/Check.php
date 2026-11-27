@@ -6,12 +6,12 @@ use Redaxo\Core\Content\Article;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Filesystem\Path;
 use Redaxo\Core\Language\Language;
+use Redaxo\Core\Translation\I18n;
 
 use function count;
 use function mb_strlen;
 use function mb_strtolower;
 use function parse_url;
-use function sprintf;
 use function strtolower;
 use function trim;
 use function usort;
@@ -43,31 +43,31 @@ final class Check
         foreach (Sites::all() as $site) {
             $name = '' !== $site->name ? $site->name : $site->key;
             if ($site->settings->locked) {
-                $add('warn', 'Website', sprintf('„%s“ ist für Suchmaschinen gesperrt (robots.txt Disallow: /, noindex).', $name));
+                $add('warn', I18n::rawMsg('routes_topic_website'), I18n::rawMsg('routes_check_locked', $name));
             }
             if (AiCrawlers::All === $site->settings->ai) {
-                $add('warn', 'GEO', sprintf('„%s“ sperrt alle KI-Crawler – die Website erscheint nicht in KI-Antworten.', $name));
+                $add('warn', I18n::rawMsg('routes_topic_geo'), I18n::rawMsg('routes_check_ai_all', $name));
             }
             if (!$site->isMain() && !Sites::isActive($site)) {
-                $add('warn', 'Website', sprintf('„%s“ hat noch keine Domain – ihre Seiten gehören bis dahin zur Haupt-Website.', $name));
+                $add('warn', I18n::rawMsg('routes_topic_website'), I18n::rawMsg('routes_check_no_domain', $name));
             }
             if (null !== $site->notFound && !Article::get($site->notFound)) {
-                $add('error', 'Website', sprintf('Die 404-Seite von „%s“ gibt es nicht mehr.', $name));
+                $add('error', I18n::rawMsg('routes_topic_website'), I18n::rawMsg('routes_check_notfound_missing', $name));
             }
             foreach (Sites::domainsOf($site) as $d) {
                 if (DomainRole::Alias !== $d->role && !$d->https && !Sites::isLocal($d->host)) {
-                    $add('warn', 'Domain', sprintf('%s erzwingt kein https.', $d->host));
+                    $add('warn', I18n::rawMsg('routes_topic_domain'), I18n::rawMsg('routes_check_no_https', $d->host));
                 }
             }
             if ([] !== Sites::domainsOf($site) && null === Sites::primary($site, $site->defaultLanguage())) {
-                $add('warn', 'Domain', sprintf('„%s“ hat keine Hauptdomain für die Standardsprache.', $name));
+                $add('warn', I18n::rawMsg('routes_topic_domain'), I18n::rawMsg('routes_check_no_primary', $name));
             }
         }
 
         // real files in public/ hide the addresses of routes
         foreach (['robots.txt', 'sitemap.xml', 'llms.txt', 'llms-full.txt'] as $file) {
             if (is_file(Path::frontend($file))) {
-                $add('error', 'Webserver', sprintf('public/%s ist eine echte Datei und überdeckt die Ausgabe von routes – bitte löschen.', $file));
+                $add('error', I18n::rawMsg('routes_topic_webserver'), I18n::rawMsg('routes_check_real_file', $file));
             }
         }
 
@@ -85,15 +85,15 @@ final class Check
                 $s = Pages::get($id, $lang);
                 $title = Seo\Head::title($a);
                 if (mb_strlen($title) > self::TITLE_MAX) {
-                    $add('warn', 'Titel', sprintf('„%s“ ist %d Zeichen lang (Suchergebnisse zeigen etwa %d).', $title, mb_strlen($title), self::TITLE_MAX), $url);
+                    $add('warn', I18n::rawMsg('routes_topic_title'), I18n::rawMsg('routes_check_title_long', $title, mb_strlen($title), self::TITLE_MAX), $url);
                 }
                 $titles[$r['site'] . '|' . $lang][mb_strtolower($title)][] = $url;
                 $desc = trim($s->description);
                 if ('' === $desc) {
-                    $add('info', 'Beschreibung', sprintf('„%s“ hat keine Beschreibung.', $a->name), $url);
+                    $add('info', I18n::rawMsg('routes_topic_description'), I18n::rawMsg('routes_check_description_missing', $a->name), $url);
                 } else {
                     if (mb_strlen($desc) < self::DESCRIPTION_MIN || mb_strlen($desc) > self::DESCRIPTION_MAX) {
-                        $add('info', 'Beschreibung', sprintf('„%s“: Beschreibung mit %d Zeichen (empfohlen %d–%d).', $a->name, mb_strlen($desc), self::DESCRIPTION_MIN, self::DESCRIPTION_MAX), $url);
+                        $add('info', I18n::rawMsg('routes_topic_description'), I18n::rawMsg('routes_check_description_length', $a->name, mb_strlen($desc), self::DESCRIPTION_MIN, self::DESCRIPTION_MAX), $url);
                     }
                     $descriptions[$r['site'] . '|' . $lang][mb_strtolower($desc)][] = $url;
                 }
@@ -101,21 +101,21 @@ final class Check
                     $c = Pages::canonical($id, $lang);
                     $host = null !== $c ? strtolower((string) parse_url($c, PHP_URL_HOST)) : '';
                     if (null === $c) {
-                        $add('error', 'Canonical', sprintf('„%s“: Die kanonische Adresse führt ins Leere.', $a->name), $url);
+                        $add('error', I18n::rawMsg('routes_topic_canonical'), I18n::rawMsg('routes_check_canonical_dead', $a->name), $url);
                     } elseif ([] !== $hosts && !isset($hosts[$host])) {
-                        $add('info', 'Canonical', sprintf('„%s“ verweist auf eine fremde Domain (%s).', $a->name, $host), $url);
+                        $add('info', I18n::rawMsg('routes_topic_canonical'), I18n::rawMsg('routes_check_canonical_foreign', $a->name, $host), $url);
                     }
                 }
                 if ('' !== $s->redirect && null === Pages::redirect($id, $lang)) {
-                    $add('error', 'Weiterleitung', sprintf('„%s“ leitet auf ein Ziel weiter, das es nicht gibt.', $a->name), $url);
+                    $add('error', I18n::rawMsg('routes_topic_redirect'), I18n::rawMsg('routes_check_page_redirect_dead', $a->name), $url);
                 }
             }
         }
-        foreach ([[$titles, 'Titel', 'Gleicher Titel'], [$descriptions, 'Beschreibung', 'Gleiche Beschreibung']] as [$groups, $area, $label]) {
+        foreach ([[$titles, 'title'], [$descriptions, 'description']] as [$groups, $kind]) {
             foreach ($groups as $byText) {
                 foreach ($byText as $text => $urls) {
                     if (count($urls) > 1) {
-                        $add('warn', $area, sprintf('%s auf %d Seiten: „%s“', $label, count($urls), $text), $urls[0]);
+                        $add('warn', I18n::rawMsg('routes_topic_' . $kind), I18n::rawMsg('routes_check_duplicate_' . $kind, count($urls), $text), $urls[0]);
                     }
                 }
             }
@@ -125,22 +125,22 @@ final class Check
         foreach (Sql::factory()->getArray('SELECT * FROM ' . Redirects::TABLE . ' WHERE active = 1 AND code <> 410') as $r) {
             $target = (string) $r['target'];
             if (null === LinkSchemes::url($target, Language::getStartId())) {
-                $add('warn', 'Weiterleitung', sprintf('%s → %s: Das Ziel gibt es nicht (mehr).', $r['source'], $target));
+                $add('warn', I18n::rawMsg('routes_topic_redirect'), I18n::rawMsg('routes_check_redirect_dead', $r['source'], $target));
                 continue;
             }
             if (str_starts_with($target, '/') && Redirects::exists($target, (string) $r['site'] ?: Site::MAIN)) {
-                $add('warn', 'Weiterleitung', sprintf('%s → %s ist eine Kette – das Ziel leitet selbst weiter.', $r['source'], $target));
+                $add('warn', I18n::rawMsg('routes_topic_redirect'), I18n::rawMsg('routes_check_redirect_chain', $r['source'], $target));
             }
         }
         foreach (Sql::factory()->getArray('SELECT site, path, hits FROM ' . Redirects::TABLE_404 . ' WHERE hits >= 10 AND last_seen > NOW() - INTERVAL 30 DAY ORDER BY hits DESC LIMIT 20') as $r) {
-            $add('info', '404', sprintf('%s wurde %d-mal aufgerufen und nicht gefunden – eine Weiterleitung anlegen?', $r['path'], $r['hits']));
+            $add('info', I18n::rawMsg('routes_topic_404'), I18n::rawMsg('routes_check_404', $r['path'], $r['hits']));
         }
 
         // sources
         foreach (Sources::all() as $key => $source) {
             if ($source instanceof TableSource) {
                 foreach ($source->problems() as $p) {
-                    $add('error', 'Quelle', sprintf('%s: %s', $key, $p));
+                    $add('error', I18n::rawMsg('routes_topic_source'), I18n::rawMsg('routes_check_source', $key, $p));
                 }
             }
         }

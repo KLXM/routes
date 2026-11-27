@@ -3,6 +3,7 @@
 namespace Klxm\Routes\Attribute;
 
 use Attribute;
+use Redaxo\Core\Translation\I18n;
 
 /** Column: description for search engines */
 #[Attribute(Attribute::TARGET_CLASS)]
@@ -20,6 +21,6 @@ final readonly class Description extends MetaColumn
 
     public function defaultLabel(): string
     {
-        return 'Beschreibung für Suchmaschinen';
+        return I18n::msg('routes_column_description');
     }
 }

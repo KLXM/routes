@@ -12,20 +12,20 @@ use function array_count_values;
 use function array_map;
 use function count;
 
-#[AsCommand(name: 'routes:check', description: 'Prüft Adressen, SEO und GEO (Titel, Beschreibungen, Canonical, Weiterleitungen, Domains, Quellen)')]
+#[AsCommand(name: 'routes:check', description: 'Checks addresses, SEO and GEO (titles, descriptions, canonical, redirects, domains, sources)')]
 final class RoutesCheckCommand extends AbstractCommand
 {
     public function __invoke(SymfonyStyle $io): int
     {
         $rows = Check::run();
         if ([] === $rows) {
-            $io->success('Keine Auffälligkeiten.');
+            $io->success('Nothing to report.');
 
             return 0;
         }
-        $io->table(['Stufe', 'Bereich', 'Befund', 'Adresse'], array_map(static fn (array $r): array => [['error' => 'Fehler', 'warn' => 'Warnung', 'info' => 'Hinweis'][$r['level']], $r['area'], $r['text'], $r['url']], $rows));
+        $io->table(['Level', 'Area', 'Finding', 'Address'], array_map(static fn (array $r): array => [$r['level'], $r['area'], $r['text'], $r['url']], $rows));
         $n = array_count_values(array_column($rows, 'level'));
-        $io->writeln(($n['error'] ?? 0) . ' Fehler, ' . ($n['warn'] ?? 0) . ' Warnungen, ' . ($n['info'] ?? 0) . ' Hinweise (' . count($rows) . ')');
+        $io->writeln(($n['error'] ?? 0) . ' errors, ' . ($n['warn'] ?? 0) . ' warnings, ' . ($n['info'] ?? 0) . ' hints (' . count($rows) . ')');
 
         return isset($n['error']) ? 1 : 0;
     }

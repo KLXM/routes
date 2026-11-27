@@ -5,6 +5,7 @@ namespace Klxm\Routes;
 use InvalidArgumentException;
 use Override;
 use Redaxo\Core\Database\Sql;
+use Redaxo\Core\Translation\I18n;
 use Throwable;
 
 use function is_array;
@@ -71,7 +72,7 @@ final class ProfileSource extends TableSource
     public static function store(string $key, string $label, array $config, bool $active = true): void
     {
         if (!preg_match('~^[a-z0-9][a-z0-9_:-]{0,63}$~', $key)) {
-            throw new InvalidArgumentException('Ungültige Kennung „' . $key . '“.');
+            throw new InvalidArgumentException(I18n::msg('routes_error_key', $key));
         }
         TableConfig::fromArray($config);   // validates names
         Sql::factory()->setQuery('INSERT INTO ' . self::TABLE . ' (`key`, label, config, active) VALUES (?, ?, ?, ?)

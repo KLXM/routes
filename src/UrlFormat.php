@@ -39,7 +39,7 @@ readonly class UrlFormat
     ) {
         foreach ([$page, $category] as $s) {
             if (null !== $s && !in_array($s, ['', '/'], true) && !preg_match('~^\.[a-z0-9]{1,10}$~', $s)) {
-                throw new InvalidArgumentException(sprintf('Ungültige Endung „%s“: erlaubt sind "", "/" oder z. B. ".html".', $s));
+                throw new InvalidArgumentException(sprintf('Invalid suffix "%s": allowed are "", "/" or e.g. ".html".', $s));
             }
         }
     }

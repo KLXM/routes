@@ -41,7 +41,7 @@ final class Llms
         }
         $lang = Sites::hostLanguage($site, $domain);
         $sections = Extension::dispatch(new LlmsTxt(self::sections($site, $domain, $lang, $full), $site, $full));
-        $name = '' !== $site->name && 'Website' !== $site->name ? $site->name : (string) ($s->organization['name'] ?? Core::getProject()->instanceName);
+        $name = '' !== $site->name && !($site->isMain() && 'Website' === $site->name) ? $site->name : (string) ($s->organization['name'] ?? Core::getProject()->instanceName);
         $out = '# ' . self::line($name) . "\n\n";
         if ('' !== $s->description) {
             $out .= '> ' . self::line($s->description) . "\n\n";
@@ -58,7 +58,7 @@ final class Llms
             if ($full) {
                 foreach ($items as $i) {
                     if ('' !== trim($i['text'] ?? '')) {
-                        $out .= '### ' . self::line($i['title']) . "\n\nQuelle: " . $i['url'] . "\n\n" . trim((string) preg_replace('~^(#{1,4}) ~m', '#$1 ', (string) $i['text'])) . "\n\n";
+                        $out .= '### ' . self::line($i['title']) . "\n\nSource: " . $i['url'] . "\n\n" . trim((string) preg_replace('~^(#{1,4}) ~m', '#$1 ', (string) $i['text'])) . "\n\n";
                     }
                 }
             }
@@ -99,7 +99,7 @@ final class Llms
             if ($full && $i++ < self::FULL_PAGES) {
                 $item['text'] = Markdown::ofArticle($p['id'], $lang);
             }
-            $sections[$p['id'] === $home ? 'Start' : 'Seiten'][] = $item;
+            $sections[$p['id'] === $home ? 'Home' : 'Pages'][] = $item;
         }
 
         $now = time();

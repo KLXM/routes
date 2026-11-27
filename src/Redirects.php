@@ -10,6 +10,7 @@ use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\Language\Language;
+use Redaxo\Core\Translation\I18n;
 use Throwable;
 
 use function array_fill;
@@ -302,7 +303,7 @@ final class Redirects
                 continue;
             }
             self::save(['source' => $old, 'target' => $target, 'code' => 301, 'site' => $oldSite->key,
-                'note' => mb_substr('Automatisch: Adresse geändert zu ' . $new, 0, 190), 'origin' => 'auto']);
+                'note' => mb_substr(I18n::rawMsg('routes_redirect_auto_note', $new), 0, 190), 'origin' => 'auto']);
         }
     }
 
@@ -317,13 +318,13 @@ final class Redirects
     {
         $source = self::normalize((string) $r['source']);
         if ('' === $source || '/' === $source && '' === (string) ($r['site'] ?? '')) {
-            throw new InvalidArgumentException('Bitte eine Quelle wie „/alte-seite“ angeben.');
+            throw new InvalidArgumentException(I18n::msg('routes_error_source'));
         }
         $code = in_array((int) ($r['code'] ?? 301), self::CODES, true) ? (int) $r['code'] : 301;
         $site = (string) ($r['site'] ?? '');
         $target = 410 === $code ? '' : trim((string) $r['target']);
         if (410 !== $code && !LinkSchemes::valid($target)) {
-            throw new InvalidArgumentException('Ungültiges Ziel „' . $target . '“: eine Seite, ein Pfad wie „/kontakt“ oder eine Adresse mit https://.');
+            throw new InvalidArgumentException(I18n::msg('routes_error_target', $target));
         }
         if (str_starts_with($target, '/') && !str_contains($target, '*')) {
             $hop = Sql::factory()->getArray('SELECT target, code FROM ' . self::TABLE . ' WHERE source_hash = ? AND wildcard = 0 AND active = 1 AND site IN (?, \'\') AND id <> ? LIMIT 1',
@@ -333,7 +334,7 @@ final class Redirects
             }
         }
         if ('' !== $target && str_starts_with($target, '/') && self::key(self::normalize($target)) === self::key($source)) {
-            throw new InvalidArgumentException('Die Weiterleitung würde auf sich selbst zeigen.');
+            throw new InvalidArgumentException(I18n::msg('routes_error_loop'));
         }
         $wild = self::isWildcard($source);
         $values = [

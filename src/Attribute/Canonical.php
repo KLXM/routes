@@ -3,6 +3,7 @@
 namespace Klxm\Routes\Attribute;
 
 use Attribute;
+use Redaxo\Core\Translation\I18n;
 
 /** Column: Canonical-Adresse */
 #[Attribute(Attribute::TARGET_CLASS)]
@@ -20,6 +21,6 @@ final readonly class Canonical extends MetaColumn
 
     public function defaultLabel(): string
     {
-        return 'Canonical-Adresse';
+        return I18n::msg('routes_column_canonical');
     }
 }

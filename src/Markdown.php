@@ -78,7 +78,7 @@ final class Markdown
         Response::setHeader('Vary', 'Accept');
         if (null !== $url) {
             Response::setHeader('Link', '<' . $url . '>; rel="canonical"');
-            $md .= "\n\n---\n\nQuelle: " . $url . "\n";
+            $md .= "\n\n---\n\nSource: " . $url . "\n";
         }
 
         return $md;

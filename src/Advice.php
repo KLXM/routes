@@ -7,6 +7,7 @@ use DOMElement;
 use DOMXPath;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleContent;
+use Redaxo\Core\Translation\I18n;
 use Throwable;
 
 use function count;
@@ -19,7 +20,6 @@ use function mb_strtolower;
 use function min;
 use function preg_match;
 use function preg_split;
-use function sprintf;
 use function str_contains;
 use function strip_tags;
 use function time;
@@ -62,13 +62,13 @@ final class Advice
         $penalty = 0;
 
         if (!$article->isOnline()) {
-            $add('tip', 'Sichtbarkeit', 'Die Seite ist offline – Besucher, Suchmaschinen und KI sehen sie erst, wenn sie online ist.');
+            $add('tip', I18n::rawMsg('routes_topic_visibility'), I18n::rawMsg('routes_advice_offline'));
         }
         if ($s->noindex) {
-            $add('tip', 'Sichtbarkeit', '„Nicht in Suchmaschinen aufnehmen“ ist an: Die Seite erscheint weder bei Google noch in KI-Antworten.');
+            $add('tip', I18n::rawMsg('routes_topic_visibility'), I18n::rawMsg('routes_advice_noindex'));
         }
         if ('' !== $s->redirect) {
-            $add('ok', 'Sichtbarkeit', 'Die Seite leitet weiter – für sie selbst sind keine weiteren Angaben nötig.');
+            $add('ok', I18n::rawMsg('routes_topic_visibility'), I18n::rawMsg('routes_advice_redirect'));
 
             return ['score' => 100, 'hints' => $hints];
         }
@@ -77,41 +77,41 @@ final class Advice
         $title = Seo\Head::title($article);
         $len = mb_strlen($title);
         if ($len > Check::TITLE_MAX) {
-            $add('todo', 'Titel', sprintf('Der Titel ist %d Zeichen lang – Suchergebnisse zeigen etwa %d. Kürzen Sie ihn oder tragen Sie unter „Titel für Suchmaschinen“ eine kurze Fassung ein.', $len, Check::TITLE_MAX));
+            $add('todo', I18n::rawMsg('routes_topic_title'), I18n::rawMsg('routes_advice_title_long', $len, Check::TITLE_MAX));
             $penalty += 10;
         } elseif ($len < 15 && $article->id !== Router::home($site)) {
-            $add('tip', 'Titel', 'Der Titel ist sehr kurz. Ein Titel, der sagt, worum es geht (z. B. „Öffnungszeiten der Stadtbibliothek“), hilft Suchmaschinen und KI.');
+            $add('tip', I18n::rawMsg('routes_topic_title'), I18n::rawMsg('routes_advice_title_short'));
             $penalty += 5;
         } else {
-            $add('ok', 'Titel', 'Der Titel hat eine gute Länge.');
+            $add('ok', I18n::rawMsg('routes_topic_title'), I18n::rawMsg('routes_advice_title_ok'));
         }
         if (self::duplicate($article, 'title', $title)) {
-            $add('todo', 'Titel', 'Eine andere Seite hat denselben Titel. Jede Seite braucht einen eigenen – sonst wissen Suchmaschinen nicht, welche gemeint ist.');
+            $add('todo', I18n::rawMsg('routes_topic_title'), I18n::rawMsg('routes_advice_title_duplicate'));
             $penalty += 10;
         }
 
         // description
         $desc = trim($s->description);
         if ('' === $desc) {
-            $add('todo', 'Beschreibung', 'Es fehlt die Beschreibung für Suchmaschinen. Zwei Sätze (120–160 Zeichen): worum geht es, was hat der Leser davon? Sie erscheint in Google und in der Übersicht für KI-Assistenten (llms.txt).');
+            $add('todo', I18n::rawMsg('routes_topic_description'), I18n::rawMsg('routes_advice_description_missing'));
             $penalty += 20;
         } elseif (mb_strlen($desc) < Check::DESCRIPTION_MIN) {
-            $add('tip', 'Beschreibung', sprintf('Die Beschreibung ist mit %d Zeichen kurz – 120 bis 160 Zeichen nutzen den Platz in den Suchergebnissen.', mb_strlen($desc)));
+            $add('tip', I18n::rawMsg('routes_topic_description'), I18n::rawMsg('routes_advice_description_short', mb_strlen($desc)));
             $penalty += 5;
         } elseif (mb_strlen($desc) > Check::DESCRIPTION_MAX) {
-            $add('tip', 'Beschreibung', sprintf('Die Beschreibung ist mit %d Zeichen lang – Google kürzt nach etwa 160.', mb_strlen($desc)));
+            $add('tip', I18n::rawMsg('routes_topic_description'), I18n::rawMsg('routes_advice_description_long', mb_strlen($desc)));
             $penalty += 3;
         } else {
-            $add('ok', 'Beschreibung', 'Die Beschreibung hat eine gute Länge.');
+            $add('ok', I18n::rawMsg('routes_topic_description'), I18n::rawMsg('routes_advice_description_ok'));
         }
         if ('' !== $desc && self::duplicate($article, 'description', $desc)) {
-            $add('todo', 'Beschreibung', 'Eine andere Seite hat dieselbe Beschreibung – beschreiben Sie, was nur diese Seite bietet.');
+            $add('todo', I18n::rawMsg('routes_topic_description'), I18n::rawMsg('routes_advice_description_duplicate'));
             $penalty += 8;
         }
 
         // image for sharing
         if ('' === $s->image) {
-            $add('tip', 'Bild', 'Ohne „Bild für soziale Netzwerke“ zeigen geteilte Links kein oder ein zufälliges Bild. Ideal sind 1200 × 630 Pixel.');
+            $add('tip', I18n::rawMsg('routes_topic_image'), I18n::rawMsg('routes_advice_image_missing'));
             $penalty += 5;
         }
 
@@ -120,49 +120,49 @@ final class Advice
         if (null !== $html) {
             [$words, $h1, $levels, $noAlt, $vague, $internal] = self::analyze($html);
             if ($words < self::WORDS) {
-                $add('tip', 'Inhalt', sprintf('Die Seite hat etwa %d Wörter. KI-Assistenten und Suchmaschinen bevorzugen Seiten, die eine Frage vollständig beantworten – meist ab etwa %d Wörtern.', $words, self::WORDS));
+                $add('tip', I18n::rawMsg('routes_topic_content'), I18n::rawMsg('routes_advice_words_few', $words, self::WORDS));
                 $penalty += $words < 80 ? 12 : 6;
             } else {
-                $add('ok', 'Inhalt', sprintf('Mit etwa %d Wörtern hat die Seite Substanz.', $words));
+                $add('ok', I18n::rawMsg('routes_topic_content'), I18n::rawMsg('routes_advice_words_ok', $words));
             }
             if ($words > 400 && !in_array(2, $levels, true)) {
-                $add('tip', 'Gliederung', 'Gliedern Sie längere Texte mit Zwischenüberschriften – Leser überfliegen sie, KI zitiert gezielt einzelne Abschnitte.');
+                $add('tip', I18n::rawMsg('routes_topic_structure'), I18n::rawMsg('routes_advice_subheadings'));
                 $penalty += 6;
             }
             if ($h1 > 1) {
-                $add('tip', 'Gliederung', sprintf('Die Seite hat %d Hauptüberschriften (H1). Eine genügt – weitere als Zwischenüberschriften (H2).', $h1));
+                $add('tip', I18n::rawMsg('routes_topic_structure'), I18n::rawMsg('routes_advice_h1', $h1));
                 $penalty += 4;
             }
             if (self::skipsLevel($levels)) {
-                $add('tip', 'Gliederung', 'Eine Überschriften-Ebene wird übersprungen (z. B. von H2 direkt zu H4). Eine lückenlose Gliederung hilft Screenreadern, Suchmaschinen und KI.');
+                $add('tip', I18n::rawMsg('routes_topic_structure'), I18n::rawMsg('routes_advice_heading_skip'));
                 $penalty += 3;
             }
             if ($noAlt > 0) {
-                $add('todo', 'Bilder', sprintf('%d %s ohne Alternativtext. Beschreiben Sie, was zu sehen ist – für blinde Menschen, für die Bildersuche und für KI.', $noAlt, 1 === $noAlt ? 'Bild ist' : 'Bilder sind'));
+                $add('todo', I18n::rawMsg('routes_topic_images'), I18n::rawMsg('routes_advice_alt', $noAlt));
                 $penalty += min(15, 5 * $noAlt);
             }
             if ($vague > 0) {
-                $add('tip', 'Links', sprintf('%d %s Texte wie „hier“ oder „mehr“. Besser ist, was den Leser erwartet: „Anmeldeformular für den Kurs“.', $vague, 1 === $vague ? 'Link hat' : 'Links haben'));
+                $add('tip', I18n::rawMsg('routes_topic_links'), I18n::rawMsg('routes_advice_vague', $vague));
                 $penalty += 3;
             }
             if (0 === $internal && $words > 150) {
-                $add('tip', 'Links', 'Die Seite verlinkt keine andere Seite der Website. Passende Verweise helfen Lesern weiter und zeigen Suchmaschinen und KI Zusammenhänge.');
+                $add('tip', I18n::rawMsg('routes_topic_links'), I18n::rawMsg('routes_advice_internal'));
                 $penalty += 3;
             }
         }
 
         // up to date
         if ($article->updateDate > 0 && $article->updateDate < time() - self::STALE_DAYS * 86400) {
-            $add('tip', 'Aktualität', 'Die Seite wurde seit über einem Jahr nicht geändert. Prüfen Sie, ob alles noch stimmt – Aktualität zählt für Suchmaschinen und KI-Antworten.');
+            $add('tip', I18n::rawMsg('routes_topic_freshness'), I18n::rawMsg('routes_advice_stale'));
             $penalty += 5;
         }
 
         // GEO of the website (only if it matters for this page)
         if (AiCrawlers::All === $site->settings->ai) {
-            $add('tip', 'KI', 'Die Website sperrt alle KI-Crawler – Inhalte erscheinen nicht in ChatGPT, Claude, Perplexity & Co. (Einstellung der Website).');
+            $add('tip', I18n::rawMsg('routes_topic_ai'), I18n::rawMsg('routes_advice_ai_blocked'));
         }
         if (!$s->sitemap) {
-            $add('tip', 'Sichtbarkeit', 'Die Seite steht nicht in der Sitemap und nicht in der Übersicht für KI (llms.txt).');
+            $add('tip', I18n::rawMsg('routes_topic_visibility'), I18n::rawMsg('routes_advice_no_sitemap'));
         }
 
         $order = ['todo' => 0, 'tip' => 1, 'ok' => 2];

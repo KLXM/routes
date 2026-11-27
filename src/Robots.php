@@ -52,7 +52,7 @@ final class Robots
     /** Rules for link previews (Facebook, LinkedIn …) when the website is otherwise locked */
     public static function previewRules(): string
     {
-        return "# Linkvorschau beim Teilen (keine Suchmaschinen)\nUser-agent: " . implode("\nUser-agent: ", self::PREVIEW_BOTS)
+        return "# Link previews when sharing (no search engines)\nUser-agent: " . implode("\nUser-agent: ", self::PREVIEW_BOTS)
             . "\nDisallow: " . Router::base() . "/redaxo/\nAllow: /";
     }
 
@@ -71,7 +71,7 @@ final class Robots
                 $rules .= "\n\n" . self::previewRules();
             }
         } elseif ([] !== ($bots = $site->settings->ai->blocked())) {
-            $rules .= "\n\n# " . (AiCrawlers::Training === $site->settings->ai ? 'KI-Training gesperrt, KI-Antworten erlaubt' : 'KI-Crawler gesperrt')
+            $rules .= "\n\n# " . (AiCrawlers::Training === $site->settings->ai ? 'AI training blocked, AI answers allowed' : 'AI crawlers blocked')
                 . "\nUser-agent: " . implode("\nUser-agent: ", $bots) . "\nDisallow: /";
         }
         $origin = Core::hasRequest() ? Core::getRequest()->getSchemeAndHttpHost() . $base : '';

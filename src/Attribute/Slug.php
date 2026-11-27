@@ -3,6 +3,7 @@
 namespace Klxm\Routes\Attribute;
 
 use Attribute;
+use Redaxo\Core\Translation\I18n;
 
 /**
  * Column the address is created from – or a pattern with columns, also of related tables ({@see Join}) and per
@@ -37,6 +38,6 @@ final readonly class Slug extends MetaColumn
 
     public function defaultLabel(): string
     {
-        return 'Titel (ergibt die Adresse)';
+        return I18n::msg('routes_column_slug');
     }
 }

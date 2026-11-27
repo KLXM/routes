@@ -49,7 +49,7 @@ final readonly class SlugRules
         if ($rules['unicode'] ?? in_array($base, self::UNICODE, true)) {
             $s = (string) preg_replace('~[^\p{L}\p{N}]+~u', '-', $s);
 
-            return trim($s, '-') ?: 'seite';
+            return trim($s, '-') ?: ('de' === $base ? 'seite' : 'page');
         }
         $s = strtr($s, ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss']);
         // other accents: é → e, ł → l, ø → o (intl, otherwise decomposed and marks removed)
@@ -57,6 +57,6 @@ final readonly class SlugRules
         $s = strtr($s, ['ł' => 'l', 'ø' => 'o', 'đ' => 'd', 'æ' => 'ae', 'œ' => 'oe', 'þ' => 'th']);
         $s = (string) preg_replace('~[^a-z0-9]+~', '-', $s);
 
-        return trim($s, '-') ?: 'seite';
+        return trim($s, '-') ?: ('de' === $base ? 'seite' : 'page');
     }
 }

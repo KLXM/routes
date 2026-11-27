@@ -3,6 +3,7 @@
 namespace Klxm\Routes\Attribute;
 
 use Attribute;
+use Redaxo\Core\Translation\I18n;
 
 /** Column: last modified */
 #[Attribute(Attribute::TARGET_CLASS)]
@@ -25,6 +26,6 @@ final readonly class Modified extends MetaColumn
 
     public function defaultLabel(): string
     {
-        return 'Zuletzt geändert';
+        return I18n::msg('routes_column_modified');
     }
 }

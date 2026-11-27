@@ -14,14 +14,14 @@ use function count;
 use function sprintf;
 
 /** @internal */
-#[AsCommand(name: 'routes:rebuild', description: 'Berechnet die Adressen der Seiten und Quellen neu (Cache inklusive)')]
+#[AsCommand(name: 'routes:rebuild', description: 'Rebuilds the addresses of pages and sources (including the cache)')]
 final class RoutesRebuildCommand extends AbstractCommand
 {
-    public function __invoke(SymfonyStyle $io, #[Option(description: 'Nur diese Quelle (Kennung)')] string $source = ''): int
+    public function __invoke(SymfonyStyle $io, #[Option(description: 'Only this source (key)')] string $source = ''): int
     {
         if ('' !== $source) {
             if (null === Sources::get($source)) {
-                $io->error(sprintf('Quelle „%s“ gibt es nicht. Vorhanden: %s', $source, implode(', ', array_keys(Sources::all())) ?: '–'));
+                $io->error(sprintf('Source "%s" doesn't exist. Available: %s', $source, implode(', ', array_keys(Sources::all())) ?: '–'));
 
                 return Command::FAILURE;
             }
@@ -35,9 +35,9 @@ final class RoutesRebuildCommand extends AbstractCommand
             $rows[] = [$key, $s->label(), count(iterator_to_array(Routes::entries($key), false))];
         }
         if ($rows) {
-            $io->table(['Quelle', 'Name', 'Adressen'], $rows);
+            $io->table(['Source', 'Name', 'Adressen'], $rows);
         }
-        $io->success(sprintf('%d Seiten neu berechnet.', count(Routes::all())));
+        $io->success(sprintf('%d pages rebuilt.', count(Routes::all())));
 
         return Command::SUCCESS;
     }
