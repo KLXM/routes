@@ -37,18 +37,18 @@ Bedingungen je Tabelle, per Klasse **und** als Profil im Backend:
 - [x] Kategorien überspringen (`skipCategories` 1 = leerer Startartikel, 2 = immer) in Routes::rebuild/Router::url
 
 ## Domains / Anmeldung
-- [ ] SSO über alle Domains (Port von FOR domain_sso aus ~/redaxo_instances/wellings/project/src/addons/domain_sso: Einmal-Tickets, Kette über Top-Level-Redirects, Logout überall)
-- [ ] Öffentliche API für alle AddOns (Thomas: „andere addons sollen es auch nutzen können“): `Sso::domains()` (Domains mit angemeldet-Status, Website-/Backend-Link), `Sso::url()`, Extension Point; Nutzer: fluid, quickbar, info_center …
-- [ ] fluid: Domain-Wechsler (Websites/Domains, „angemeldet“-Punkt), Bearbeiten auf jeder Domain
+- [x] SSO über alle Domains (Port von FOR domain_sso aus ~/redaxo_instances/wellings/project/src/addons/domain_sso: Einmal-Tickets, Kette über Top-Level-Redirects, Logout überall)
+- [x] Öffentliche API für alle AddOns (Thomas: „andere addons sollen es auch nutzen können“): `Sso::domains()` (Domains mit angemeldet-Status, Website-/Backend-Link), `Sso::url()`, Extension Point; Nutzer: fluid, quickbar, info_center …
+- [x] fluid: Domain-Wechsler (Websites/Domains, „angemeldet“-Punkt), Bearbeiten auf jeder Domain
 
 ## Backend (optional)
 - [ ] Websites & Domains, Weiterleitungen (+404, Import/Export, Test), Prüfung, Einstellungen, Hilfe
 - [ ] Seitenleiste beim Artikel (ContentPageSidebar): SEO-Felder und Adresse
 
 ## fluid umstellen
-- [ ] fluid verlangt klxm/routes, src/Routing entfernen, 44 Dateien anpassen (Router::landing → Router::site …)
-- [ ] Migration rex_fluid_route/route_entry/domain/redirect/404/page → rex_routes_* (Demo-Server!)
-- [ ] fluid-Oberfläche (Domains, Weiterleitungen, Seiteneinstellungen) auf routes-API
+- [x] fluid verlangt klxm/routes, src/Routing entfernen, 44 Dateien anpassen (Router::landing → Router::site …)
+- [x] Migration rex_fluid_route/route_entry/domain/redirect/404/page → rex_routes_* (Demo-Server!)
+- [x] fluid-Oberfläche (Domains, Weiterleitungen, Seiteneinstellungen) auf routes-API
 
 ## Abschluss
 - [ ] Tests (PHPUnit: Redirects::pick, Sites::splitLanguage/prefix, Bedingungen), PHPStan 6, php-cs-fixer

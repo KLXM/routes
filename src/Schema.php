@@ -11,7 +11,7 @@ use Redaxo\Core\Database\Table;
  */
 final class Schema
 {
-    public const array TABLES = [Sites::TABLE, Sites::DOMAIN_TABLE, Routes::TABLE, Routes::ENTRY_TABLE, Pages::TABLE, Redirects::TABLE, Redirects::TABLE_404, IndexNow::TABLE, ProfileSource::TABLE];
+    public const array TABLES = [Sites::TABLE, Sites::DOMAIN_TABLE, Routes::TABLE, Routes::ENTRY_TABLE, Pages::TABLE, Redirects::TABLE, Redirects::TABLE_404, IndexNow::TABLE, ProfileSource::TABLE, Sso::TOKEN_TABLE, Sso::SESSION_TABLE];
 
     public static function install(): void
     {
@@ -127,6 +127,28 @@ final class Schema
             ->ensureColumn(new Column('active', 'tinyint(1)', false, '1'))
             ->ensureColumn(new Column('prio', 'int(10)', false, '0'))
             ->setPrimaryKey(['key'])
+            ->ensure();
+        Table::get(Sso::TOKEN_TABLE)
+            ->ensurePrimaryIdColumn()
+            ->ensureColumn(new Column('token_hash', 'char(64)'))
+            ->ensureColumn(new Column('user_id', 'int(10) unsigned'))
+            ->ensureColumn(new Column('host', 'varchar(191)'))
+            ->ensureColumn(new Column('next_url', 'text'))
+            ->ensureColumn(new Column('group_key', 'char(32)'))
+            ->ensureColumn(new Column('created', 'datetime'))
+            ->ensureColumn(new Column('expires', 'datetime'))
+            ->ensureColumn(new Column('used', 'datetime', true))
+            ->ensureIndex(new Index('token_hash', ['token_hash'], Index::UNIQUE))
+            ->ensureIndex(new Index('expires', ['expires']))
+            ->ensure();
+        Table::get(Sso::SESSION_TABLE)
+            ->ensureColumn(new Column('session_id', 'varchar(255)'))
+            ->ensureColumn(new Column('group_key', 'char(32)'))
+            ->ensureColumn(new Column('user_id', 'int(10) unsigned'))
+            ->ensureColumn(new Column('host', 'varchar(191)'))
+            ->ensureColumn(new Column('created', 'datetime'))
+            ->setPrimaryKey(['session_id'])
+            ->ensureIndex(new Index('group_key', ['group_key']))
             ->ensure();
         Routes::rebuild(true);
     }
