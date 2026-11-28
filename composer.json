@@ -24,7 +24,7 @@
         "redaxo/php-cs-fixer-config": "^3.1"
     },
     "suggest": {
-        "klxm/klxm_meta": "Alt texts of images in Open Graph"
+        "klxm/meta_extras": "Alt texts of images in Open Graph"
     },
     "autoload": {
         "psr-4": {
