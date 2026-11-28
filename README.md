@@ -6,6 +6,8 @@ routes gives REDAXO 6 clean addresses, several websites with their own domains, 
 in the answers of AI assistants such as ChatGPT, Claude or Perplexity. Everything can be defined as a PHP class; the
 backend is optional. [fluid](https://github.com/KLXM/fluid) uses routes for editing on the website.
 
+> **Compatible with [fluid](https://github.com/KLXM/fluid)**, editing right on the website for REDAXO 6. routes works without fluid too. With [fluid plus](https://github.com/KLXM/fluid_plus) it is built in: switch websites and domains in the editor, one login for all domains, SEO and GEO advice for editors.
+
 ## Features
 
 **Addresses**

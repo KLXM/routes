@@ -7,6 +7,8 @@ Sichtbarkeit in den Antworten von KI-Assistenten wie ChatGPT, Claude oder Perple
 festlegen, das Backend ist optional. [fluid](https://github.com/KLXM/fluid) nutzt routes für das Bearbeiten auf der
 Website.
 
+> **Kompatibel mit [fluid](https://github.com/KLXM/fluid)**, dem Bearbeiten direkt auf der Website für REDAXO 6. routes funktioniert auch ohne fluid. Mit [fluid plus](https://github.com/KLXM/fluid_plus) ist es eingebunden: Websites und Domains im Editor wechseln, eine Anmeldung für alle Domains, SEO- und GEO-Hinweise für Redakteure.
+
 ## Was es kann
 
 **Adressen**
