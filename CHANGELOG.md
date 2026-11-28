@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.4 – 2026-11-28
+
+- Lässt sich nicht zusammen mit yrewrite installieren (`conflict` in composer.json): Zwei Rewriter für dieselben Anfragen führen zu Weiterleitungsschleifen und 404. Umstieg: yrewrite entfernen, dann routes installieren.
+
 ## 1.0.0-beta.3 – 2026-11-27
 
 - Deutsch und Englisch durchgehend: Hinweise für Redakteure, Prüfung, Backend-Seiten, SEO-Block, Fehlermeldungen. Konsole, robots.txt, llms.txt und Markdown auf Englisch.

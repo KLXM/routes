@@ -17,6 +17,9 @@
         "php": "^8.5",
         "redaxo/core": "^6.0@dev"
     },
+    "conflict": {
+        "yakamara/yrewrite": "*"
+    },
     "require-dev": {
         "redaxo/php-cs-fixer-config": "^3.1"
     },

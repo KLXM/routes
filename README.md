@@ -88,6 +88,8 @@ composer require klxm/routes
 php bin/console migrate
 ```
 
+routes replaces yrewrite and can't be installed alongside it; remove yrewrite first.
+
 Without any settings there is one website with all languages under the requested address. Websites, domains and
 redirects are managed under **AddOns → Adressen & SEO** or in code.
 

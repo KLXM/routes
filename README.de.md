@@ -90,6 +90,8 @@ composer require klxm/routes
 php bin/console migrate
 ```
 
+routes ersetzt yrewrite und lässt sich nicht zusammen damit installieren. Bitte yrewrite vorher entfernen.
+
 Ohne weitere Einstellungen gibt es eine Website mit allen Sprachen unter der aufgerufenen Adresse. Websites, Domains
 und Weiterleitungen pflegen Sie unter **AddOns → Adressen & SEO** oder im Code.
 
