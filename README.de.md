@@ -200,7 +200,8 @@ Alle Möglichkeiten stehen in [Für Entwickler](docs/entwickler.md), das Konzept
 
 ## Herkunft
 
-routes ist aus dem Routing von fluid entstanden und übernimmt Ideen aus KLXM Studio, der Site-Konfiguration von
+routes ist aus dem Routing von fluid entstanden. Das begann, als es yrewrite für REDAXO 6 noch nicht gab, fluid aber
+schon Adressen brauchte. Später wurde daraus ein eigenes AddOn. Es übernimmt Ideen aus KLXM Studio, der Site-Konfiguration von
 TYPO3, Yoast und Rank Math sowie aus den REDAXO-AddOns YRewrite, yrewrite_scheme, URL, Virtual URLs und domain_sso.
 
 ## Lizenz

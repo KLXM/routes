@@ -184,7 +184,8 @@ The developer reference is in German: [Für Entwickler](docs/entwickler.md), the
 
 ## Origin
 
-routes grew out of fluid's routing and takes ideas from KLXM Studio, the TYPO3 site configuration, Yoast and Rank Math,
+routes grew out of fluid's routing, which started when yrewrite wasn't yet available for REDAXO 6 but fluid already
+needed addresses. It later became an addon of its own and takes ideas from KLXM Studio, the TYPO3 site configuration, Yoast and Rank Math,
 and the REDAXO addons YRewrite, yrewrite_scheme, URL, Virtual URLs and domain_sso.
 
 ## License
