@@ -90,10 +90,24 @@ composer require klxm/routes
 php bin/console migrate
 ```
 
-routes ersetzt yrewrite und lässt sich nicht zusammen damit installieren. Bitte yrewrite vorher entfernen.
+routes und yrewrite lassen sich nicht gemeinsam installieren, Composer verhindert das (siehe [routes und yrewrite](#routes-und-yrewrite)).
 
 Ohne weitere Einstellungen gibt es eine Website mit allen Sprachen unter der aufgerufenen Adresse. Websites, Domains
 und Weiterleitungen pflegen Sie unter **AddOns → Adressen & SEO** oder im Code.
+
+## routes und yrewrite
+
+[yrewrite](https://github.com/yakamara/yrewrite) ist das bewährte AddOn für Adressen und Domains in REDAXO und für
+viele Projekte genau richtig. routes verfolgt einen anderen Ansatz: Datensätze mit eigener Adresse, GEO und die
+Bearbeitung auf der Website mit fluid gehören hier zum Kern.
+
+Beide lösen dieselbe Aufgabe: Sie entscheiden, welche Seite zu einer Adresse gehört. Laufen beide gleichzeitig,
+antworten zwei AddOns auf dieselbe Anfrage. Das führt zu Weiterleitungsschleifen und falschen 404-Seiten. Deshalb
+schließen sich die Pakete in Composer gegenseitig aus. Ein Projekt nutzt also eines von beiden.
+
+Wer von yrewrite zu routes wechseln möchte, entfernt yrewrite und installiert danach routes. Domains,
+Weiterleitungen und SEO-Angaben werden dabei nicht automatisch übernommen. Für den Wechsel in die andere Richtung
+gilt dasselbe.
 
 ## Webserver
 
