@@ -83,6 +83,16 @@ backend is optional. [fluid](https://github.com/KLXM/fluid) uses routes for edit
 - A list of open points across all pages.
 - A technical check for admins (`routes:check`).
 
+## Screenshots
+
+| Advice for editors in the article (“SEO & KI”) | Check for admins |
+|---|---|
+| ![Article sidebar with a score of 63 out of 100 and tips on the description](docs/screenshots/seo-sidebar.png) | ![Page “Prüfung” with errors, warnings and hints](docs/screenshots/check.png) |
+
+| Websites and domains | Redirects |
+|---|---|
+| ![Website with languages, title template, AI crawlers, llms.txt and Markdown version](docs/screenshots/sites.png) | ![New redirect with old address, target, type, website and expiry](docs/screenshots/redirects.png) |
+
 ## Installation
 
 ```bash

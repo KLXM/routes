@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.6 – 2026-11-28
+
+- Behoben: Abschnittstitel mit „&“ erschienen doppelt maskiert („SEO &amp; KI“).
+- README: Die `.htaccess` des Composer-Projekts braucht die Rewrite-Zeilen; Screenshots; Hinweis „Kompatibel mit fluid“.
+
 ## 1.0.0-beta.5 – 2026-11-28
 
 - **Umbenannt (Bruch):** Die Attribute tragen den Namen des AddOns, damit im Projektcode erkennbar ist, wem sie gehören, und nichts mit späteren Attributen des Cores kollidiert: `#[AsSite]` → `#[AsRoutesSite]`, `#[AsEndpoint]` → `#[AsRoutesEndpoint]`, `#[AsLinkScheme]` → `#[AsRoutesLinkScheme]`, `#[AsRedirects]` → `#[AsRoutesRedirects]`, `#[AsRouteSource]` → `#[AsRoutesSource]`. Eigene Klassen bitte anpassen (Attribut und `use`-Zeile).

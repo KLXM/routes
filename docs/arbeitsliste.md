@@ -64,3 +64,12 @@ Bedingungen je Tabelle, per Klasse **und** als Profil im Backend:
   - PHPStan-Typangaben (no value type …) nachziehen
   - Profile-Oberfläche im Backend (ProfileSource::store gibt es, Formular fehlt)
   - fluid: alte Tabellen rex_fluid_route* in einer späteren Version entfernen
+
+## Gefunden 28.11.
+
+- **Sitemap im Browser:** Chrome unterstützt kein XSLT mehr. Die Sitemap erscheint dort als rohes XML statt als
+  Tabelle. Vorschlag: Fragt ein Browser nach HTML (`Accept: text/html`, kein Crawler), liefert routes direkt eine
+  HTML-Tabelle aus. Suchmaschinen bekommen weiter XML.
+- **Rewrite-Regeln:** Die `.htaccess` des Composer-Projekts `redaxo/project` hat keine. `routes:check` sollte erkennen,
+  dass Unterseiten 404 liefern (Probe-Anfrage), und auf die Zeilen in der README hinweisen.
+- Behoben: Titel der Seitenleiste „SEO &amp; KI“ war doppelt maskiert.

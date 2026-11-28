@@ -91,7 +91,7 @@ foreach ($nf as $r) {
 }
 $log .= '</tbody></table><p class="rex-field-note">' . I18n::msg('routes_log404_note') . '</p>';
 
-echo new Section(title: I18n::msg('routes_redirect_new'), body: Html::raw($add))->render();
-echo new Section(title: I18n::msg('routes_tools'), body: Html::raw($tools), collapsible: true)->render();
-echo new Section(title: I18n::msg('routes_redirects') . ' (' . count($rows) . ')', body: Html::raw($list))->render();
-echo new Section(title: I18n::msg('routes_log404'), body: Html::raw($log), collapsible: true)->render();
+echo new Section(title: I18n::rawMsg('routes_redirect_new'), body: Html::raw($add))->render();
+echo new Section(title: I18n::rawMsg('routes_tools'), body: Html::raw($tools), collapsible: true)->render();
+echo new Section(title: I18n::rawMsg('routes_redirects') . ' (' . count($rows) . ')', body: Html::raw($list))->render();
+echo new Section(title: I18n::rawMsg('routes_log404'), body: Html::raw($log), collapsible: true)->render();

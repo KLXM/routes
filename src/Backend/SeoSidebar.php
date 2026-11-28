@@ -53,7 +53,7 @@ final class SeoSidebar
         }
 
         return $ep->subject . ('' !== $msg ? '<p class="rex-field-note">' . escape($msg) . '</p>' : '')
-            . new Section(title: I18n::msg('routes_seo'), body: Html::raw($body), collapsible: true, collapsed: $advice['score'] >= 85)->render();
+            . new Section(title: I18n::rawMsg('routes_seo'), body: Html::raw($body), collapsible: true, collapsed: $advice['score'] >= 85)->render();
     }
 
     private static function form(Article $article): string

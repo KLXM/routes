@@ -85,6 +85,16 @@ Website.
 - Liste der offenen Punkte über alle Seiten.
 - Technische Prüfung für Admins (`routes:check`).
 
+## So sieht es aus
+
+| Hinweise für Redakteure im Artikel („SEO & KI“) | Prüfung für Admins |
+|---|---|
+| ![Seitenleiste eines Artikels mit Wertung 63 von 100 und Tipps zur Beschreibung](docs/screenshots/seo-sidebar.png) | ![Seite „Prüfung“ mit Fehlern, Warnungen und Hinweisen](docs/screenshots/check.png) |
+
+| Websites und Domains | Weiterleitungen |
+|---|---|
+| ![Website mit Sprachen, Titel-Vorlage, KI-Crawlern, llms.txt und Markdown-Fassung](docs/screenshots/sites.png) | ![Neue Weiterleitung mit alter Adresse, Ziel, Art, Website und Ablaufdatum](docs/screenshots/redirects.png) |
+
 ## Installation
 
 ```bash

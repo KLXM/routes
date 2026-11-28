@@ -127,4 +127,4 @@ foreach (Sites::all() as $site) {
     $options = $site->isMain() || $site->isCode() ? '' : $form('site_delete', '<input type="hidden" name="key" value="' . escape($site->key) . '"><button class="rex-button" data-size="sm" data-variant="danger" type="submit" data-confirm="' . I18n::msg('routes_site_delete_confirm') . '">' . I18n::msg('routes_delete') . '</button>');
     echo new Section(title: ('' !== $site->name ? $site->name : $site->key) . ' (' . $site->key . ')', options: Html::raw($options), body: Html::raw($siteForm($site) . '<h3>' . I18n::msg('routes_domains') . '</h3>' . $domains), collapsible: true, collapsed: !$site->isMain())->render();
 }
-echo new Section(title: I18n::msg('routes_site_new'), body: Html::raw($siteForm(null)), collapsible: true, collapsed: true)->render();
+echo new Section(title: I18n::rawMsg('routes_site_new'), body: Html::raw($siteForm(null)), collapsible: true, collapsed: true)->render();

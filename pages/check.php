@@ -21,4 +21,4 @@ if ([] === $rows) {
     }
     $body .= '</tbody></table>';
 }
-echo new Section(title: I18n::msg('routes_check'), body: Html::raw($body))->render();
+echo new Section(title: I18n::rawMsg('routes_check'), body: Html::raw($body))->render();
