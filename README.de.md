@@ -116,7 +116,8 @@ gilt dasselbe.
 routes löst Adressen selbst auf. Der Webserver muss deshalb alle Anfragen, zu denen es keine Datei gibt, an
 `public/index.php` geben. Die Wurzel ist immer der Ordner `public`.
 
-**Apache:** Die `public/.htaccess` von REDAXO 6 genügt.
+**Apache:** In die `public/.htaccess` gehören diese Zeilen. Die `.htaccess` des Composer-Projekts von REDAXO 6
+(`redaxo/project`) bringt sie nicht mit:
 
 ```apache
 RewriteEngine On

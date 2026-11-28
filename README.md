@@ -113,7 +113,17 @@ taken over automatically. The same applies the other way round.
 routes resolves addresses itself, so the web server must pass every request without a file to `public/index.php`. The
 document root is always the `public` folder.
 
-**Apache:** the `public/.htaccess` of REDAXO 6 is enough.
+**Apache:** add these lines to `public/.htaccess` – the one of the REDAXO 6 Composer project (`redaxo/project`) does not
+contain them:
+
+```apache
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>
+```
 
 **nginx:**
 
