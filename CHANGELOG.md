@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.7 – 2026-11-28
+
+- **Sitemap im Browser als Tabelle, auch in Chrome:** Chrome wendet kein XSLT mehr an. Menschen im Browser bekommen deshalb direkt eine HTML-Tabelle (Adresse, Sprachen, Bilder, Änderung; `noindex`), Suchmaschinen und alle anderen weiter das XML. `?view=xml` zeigt das XML.
+
 ## 1.0.0-beta.6 – 2026-11-28
 
 - Behoben: Abschnittstitel mit „&“ erschienen doppelt maskiert („SEO &amp; KI“).

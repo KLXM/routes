@@ -791,13 +791,19 @@ final class Router
     #[AsRoutesEndpoint('/sitemap.xml')]
     public static function sitemap(): void
     {
-        self::respond(Sitemap::xml(self::site(), self::$domain) ?? '', 'application/xml; charset=utf-8', ['Cache-Control: no-cache']);
+        if (Sitemap::wantsHtml()) {
+            self::respond(Sitemap::html(self::site(), self::$domain) ?? '', 'text/html; charset=utf-8', ['Cache-Control: no-cache', 'X-Robots-Tag: noindex', 'Vary: Accept, User-Agent']);
+        }
+        self::respond(Sitemap::xml(self::site(), self::$domain) ?? '', 'application/xml; charset=utf-8', ['Cache-Control: no-cache', 'Vary: Accept, User-Agent']);
     }
 
     /** @internal Parts from Sitemap::MAX addresses: /sitemap-1.xml … */
     #[AsRoutesEndpoint('/sitemap-*')]
     public static function sitemapPart(string $path, string $rest): void
     {
+        if (preg_match('~^([1-9][0-9]*)\.xml$~', $rest, $m) && Sitemap::wantsHtml() && null !== ($html = Sitemap::html(self::site(), self::$domain, (int) $m[1]))) {
+            self::respond($html, 'text/html; charset=utf-8', ['Cache-Control: no-cache', 'X-Robots-Tag: noindex']);
+        }
         if (preg_match('~^([1-9][0-9]*)\.xml$~', $rest, $m) && null !== ($xml = Sitemap::xml(self::site(), self::$domain, (int) $m[1]))) {
             self::respond($xml, 'application/xml; charset=utf-8', ['Cache-Control: no-cache']);
         }

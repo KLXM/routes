@@ -67,7 +67,7 @@ Bedingungen je Tabelle, per Klasse **und** als Profil im Backend:
 
 ## Gefunden 28.11.
 
-- **Sitemap im Browser:** Chrome unterstützt kein XSLT mehr. Die Sitemap erscheint dort als rohes XML statt als
+- ✓ (beta.7) **Sitemap im Browser:** Chrome unterstützt kein XSLT mehr. Die Sitemap erscheint dort als rohes XML statt als
   Tabelle. Vorschlag: Fragt ein Browser nach HTML (`Accept: text/html`, kein Crawler), liefert routes direkt eine
   HTML-Tabelle aus. Suchmaschinen bekommen weiter XML.
 - **Rewrite-Regeln:** Die `.htaccess` des Composer-Projekts `redaxo/project` hat keine. `routes:check` sollte erkennen,

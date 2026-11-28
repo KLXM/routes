@@ -16,6 +16,8 @@ use function count;
 use function date;
 use function in_array;
 use function is_array;
+use function preg_match;
+use function str_contains;
 use function Redaxo\Core\View\escape;
 
 use const DATE_ATOM;
@@ -27,7 +29,8 @@ use const PHP_URL_HOST;
  * Pages: online (including parents), with saved address, canonical on this domain, not noindex/redirect/foreign
  * canonical/„nicht in der Sitemap“ ({@see Pages::hidden()}), not the error page – with lastmod
  * (with time), hreflang (incl. x-default = start language) and up to IMAGES images. From MAX addresses: sitemap index
- * (/sitemap.xml) with parts (/sitemap-1.xml …). In the browser /sitemap.xsl shows the addresses as a table.
+ * (/sitemap.xml) with parts (/sitemap-1.xml …). People in the browser get an HTML table ({@see html()}), search
+ * engines the XML; /sitemap.xsl remains for browsers that still apply XSLT.
  *
  * Extensions without the routing knowing them:
  *   Sitemap::exclude(fn (int $id, int $lang): bool)            omit a page (e.g. „nicht indexieren“)
@@ -168,6 +171,59 @@ final class Sitemap
         }
 
         return $xml . '</urlset>' . "\n";
+    }
+
+    /**
+     * The same addresses as an HTML table – for people in the browser (Chrome no longer supports XSLT). Search
+     * engines always get the XML ({@see Router::sitemap()} decides by request).
+     */
+    public static function html(Site $site, ?Domain $domain = null, int $part = 0): ?string
+    {
+        $entries = self::entries($site, $domain);
+        $parts = (int) ceil(count($entries) / self::MAX);
+        $base = self::base();
+        if ($parts > 1 && 0 === $part) {
+            $rows = '';
+            for ($i = 1; $i <= $parts; ++$i) {
+                $rows .= '<tr><td><a href="' . escape($base . '/sitemap-' . $i . '.xml') . '">' . escape($base . '/sitemap-' . $i . '.xml') . '</a></td></tr>';
+            }
+
+            return self::page($parts . ' parts', '<table><tr><th>Part</th></tr>' . $rows . '</table>');
+        }
+        if ($part > 0) {
+            if ($part > $parts || $parts < 2) {
+                return null;
+            }
+            $entries = array_slice($entries, ($part - 1) * self::MAX, self::MAX);
+        }
+        $rows = '';
+        foreach ($entries as $e) {
+            $rows .= '<tr><td><a href="' . escape($e['loc']) . '">' . escape($e['loc']) . '</a></td><td class="n">' . count($e['alternates']) . '</td><td class="n">' . count($e['images'] ?? [])
+                . '</td><td class="n">' . (null !== $e['lastmod'] ? date('d.m.Y H:i', $e['lastmod']) : '') . '</td></tr>';
+        }
+
+        return self::page(count($entries) . ' addresses – this view is for people, search engines read the XML',
+            '<table><tr><th>Address</th><th class="n">Languages</th><th class="n">Images</th><th class="n">Modified</th></tr>' . $rows . '</table>');
+    }
+
+    private static function page(string $intro, string $table): string
+    {
+        return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Sitemap</title>'
+            . '<style>body{font:15px/1.5 system-ui,sans-serif;margin:2rem auto;max-width:1100px;padding:0 1rem;color:#1f2937}h1{font-size:1.4rem}p{color:#6b7280}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid #e5e7eb;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#6b7280}a{color:#2563eb;word-break:break-all}.n{white-space:nowrap;color:#6b7280}@media (prefers-color-scheme:dark){body{background:#111827;color:#e5e7eb}th,td{border-color:#374151}a{color:#93c5fd}}</style></head><body>'
+            . '<h1>Sitemap</h1><p>' . escape($intro) . '. <a href="?view=xml">XML</a></p>' . $table . '</body></html>';
+    }
+
+    /** Is this request from a person in a browser (not a crawler, not ?view=xml)? */
+    public static function wantsHtml(): bool
+    {
+        if ('xml' === ($_GET['view'] ?? '')) {
+            return false;
+        }
+        $accept = (string) ($_SERVER['HTTP_ACCEPT'] ?? '');
+        $agent = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+
+        return str_contains($accept, 'text/html') && str_contains($agent, 'Mozilla')
+            && !preg_match('~bot|crawl|spider|slurp|google|bing|yandex|baidu|duckduck|facebook|preview|lighthouse|headless~i', $agent);
     }
 
     private static function index(int $parts): string
