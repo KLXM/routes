@@ -2,7 +2,7 @@
 
 namespace Klxm\Routes;
 
-use Klxm\Routes\Attribute\AsRouteSource;
+use Klxm\Routes\Attribute\AsRoutesSource;
 use Klxm\Routes\Seo\PageMeta;
 use LogicException;
 use ReflectionClass;
@@ -14,10 +14,10 @@ use function sprintf;
  * page. The router stores the paths (one indexed query per request, cache, unique slugs, 301 on changed
  * address), adds them to the sitemap (with hreflang) and sets canonical, hreflang and meta data of the entry.
  *
- * Marked with #[AsRouteSource], the core finds it by itself (class discovery); otherwise Sources::add(new …).
+ * Marked with #[AsRoutesSource], the core finds it by itself (class discovery); otherwise Sources::add(new …).
  * For tables attributes suffice ({@see TableSource}); for anything else write entries() yourself:
  *
- *     #[AsRouteSource('events')]
+ *     #[AsRoutesSource('events')]
  *     final class EventRoutes extends RouteSource
  *     {
  *         public function entries(): iterable
@@ -33,7 +33,7 @@ use function sprintf;
  */
 abstract class RouteSource
 {
-    private ?AsRouteSource $attribute = null;
+    private ?AsRoutesSource $attribute = null;
 
     /**
      * All entries – one per language. The source of RouteEntry must be key().
@@ -95,12 +95,12 @@ abstract class RouteSource
         throw new LogicException(sprintf('The source "%s" is read-only.', $this->key()));
     }
 
-    private function attribute(): AsRouteSource
+    private function attribute(): AsRoutesSource
     {
         if (null === $this->attribute) {
-            $attrs = new ReflectionClass($this)->getAttributes(AsRouteSource::class);
+            $attrs = new ReflectionClass($this)->getAttributes(AsRoutesSource::class);
             if (!$attrs) {
-                throw new LogicException(sprintf('%s needs #[AsRouteSource] or its own key() method.', static::class));
+                throw new LogicException(sprintf('%s needs #[AsRoutesSource] or its own key() method.', static::class));
             }
             $this->attribute = $attrs[0]->newInstance();
         }

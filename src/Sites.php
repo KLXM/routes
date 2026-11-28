@@ -32,7 +32,7 @@ use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
 
 /**
- * Websites and domains – from the database (interfaces) and from code ({@see AsSite}, wins for the same key).
+ * Websites and domains – from the database (interfaces) and from code ({@see AsRoutesSite}, wins for the same key).
  *
  * Without any entry there is one website ({@see Site::MAIN}) with all languages under the requested address.
  * Another website only takes over its pages once it has a domain (primary or variant) – before, its pages stay on the
@@ -385,7 +385,7 @@ final class Sites
     {
         $out = [];
         try {
-            $found = ClassDiscovery::getInstance()->discoverByAttribute(AsSite::class, SiteDefinition::class);
+            $found = ClassDiscovery::getInstance()->discoverByAttribute(AsRoutesSite::class, SiteDefinition::class);
         } catch (Throwable) {
             return [];
         }

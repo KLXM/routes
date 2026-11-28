@@ -2,12 +2,12 @@
 
 namespace Klxm\Routes;
 
-use Klxm\Routes\Attribute\AsRouteSource;
+use Klxm\Routes\Attribute\AsRoutesSource;
 use Redaxo\Core\ClassDiscovery;
 use Throwable;
 
 /**
- * All sources of custom URLs: found via #[AsRouteSource] (the core's class discovery) and registered via add().
+ * All sources of custom URLs: found via #[AsRoutesSource] (the core's class discovery) and registered via add().
  */
 final class Sources
 {
@@ -34,7 +34,7 @@ final class Sources
             $all[$p->key()] = $p;   // profiles of the interface – classes with the same key win
         }
         try {
-            foreach (ClassDiscovery::getInstance()->discoverByAttribute(AsRouteSource::class, RouteSource::class) as $class => $_) {
+            foreach (ClassDiscovery::getInstance()->discoverByAttribute(AsRoutesSource::class, RouteSource::class) as $class => $_) {
                 $s = new $class();
                 $all[$s->key()] = $s;
             }

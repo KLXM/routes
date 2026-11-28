@@ -3,7 +3,7 @@
 namespace Klxm\Routes;
 
 /**
- * Base class for redirects from code, see {@see Attribute\AsRedirects}.
+ * Base class for redirects from code, see {@see Attribute\AsRoutesRedirects}.
  */
 abstract class RedirectDefinition
 {

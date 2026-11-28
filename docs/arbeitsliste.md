@@ -5,12 +5,12 @@ Wünsche von Thomas, 27.11.2026: Mankos gegenüber YRewrite beheben, Code-Stil t
 auch per Klasse konfigurierbar sein, das Backend ist optional. Das URL-AddOn „in seine Schranken verweisen“.
 
 ## Kern
-- [x] Modell Site/Domain/SiteSettings, `#[AsSite]`, Sites (DB + Code)
+- [x] Modell Site/Domain/SiteSettings, `#[AsRoutesSite]`, Sites (DB + Code)
 - [x] Routes je Website (Pfade relativ zum Startpunkt)
 - [x] Router neu (Alias, https, Sprache je Domain, Spiegel-Website, 404 je Website, `.md`)
-- [x] Link-Schemata `#[AsLinkScheme]` (redaxo, route, media)
+- [x] Link-Schemata `#[AsRoutesLinkScheme]` (redaxo, route, media)
 - [x] Pages (SEO je Seite: Titel, Beschreibung, Bild, Robots, Canonical, Weiterleitung, Sitemap, Seitentyp)
-- [x] Redirects: Website, Codes 301/302/303/307/308/410, Keep-Query, Ketten auflösen, Schleifen ablehnen, `#[AsRedirects]`, Test, CSV
+- [x] Redirects: Website, Codes 301/302/303/307/308/410, Keep-Query, Ketten auflösen, Schleifen ablehnen, `#[AsRoutesRedirects]`, Test, CSV
 - [x] Shortlinks je Website
 - [x] Sitemap je Host, Robots je Website (KI-Crawler, gesperrt, Vorschau), Llms (llms.txt, llms-full.txt)
 - [x] Head: Titel-Vorlage, Robots `max-image-preview:large`, hreflang nur bei Selbst-Canonical, Markdown-Link, @graph (Organization, WebSite, WebPage, BreadcrumbList)

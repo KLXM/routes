@@ -9,7 +9,7 @@ use Klxm\Routes\RedirectDefinition;
  * Registers redirects as a PHP class ({@see RedirectDefinition}) – e.g. the address list of a relaunch,
  * versioned with the project. Read-only; rules in the database (interface) take precedence for the same source.
  *
- *     #[AsRedirects('relaunch-2026')]
+ *     #[AsRoutesRedirects('relaunch-2026')]
  *     final class Relaunch extends RedirectDefinition
  *     {
  *         public function rules(): iterable
@@ -21,7 +21,7 @@ use Klxm\Routes\RedirectDefinition;
  *     }
  */
 #[Attribute(Attribute::TARGET_CLASS)]
-final readonly class AsRedirects
+final readonly class AsRoutesRedirects
 {
     public function __construct(
         public string $key,

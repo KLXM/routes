@@ -2,7 +2,7 @@
 
 namespace Klxm\Routes;
 
-use Klxm\Routes\Attribute\AsEndpoint;
+use Klxm\Routes\Attribute\AsRoutesEndpoint;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\ExtensionPoint\AsExtension;
@@ -217,7 +217,7 @@ final class Sso
     }
 
     /** @internal Switch to another domain: ticket for it, then the path there */
-    #[AsEndpoint(self::SWITCH_PATH, early: true)]
+    #[AsRoutesEndpoint(self::SWITCH_PATH, early: true)]
     public static function switchTo(): void
     {
         $user = BackendLogin::createUser();

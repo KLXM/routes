@@ -5,8 +5,8 @@ weitere AddOns. Oberflächen wie fluid nutzen dieselbe PHP-API wie das Backend.
 
 ## Grundsätze
 
-- **REDAXO-6-Stil:** Erweiterungen sind Klassen mit Attribut (`#[AsSite]`, `#[AsRouteSource]`, `#[AsEndpoint]`,
-  `#[AsLinkScheme]`). Extension Points sind Klassen, Einstellungen des Projekts unveränderliche Objekte
+- **REDAXO-6-Stil:** Erweiterungen sind Klassen mit Attribut (`#[AsRoutesSite]`, `#[AsRoutesSource]`, `#[AsRoutesEndpoint]`,
+  `#[AsRoutesLinkScheme]`). Extension Points sind Klassen, Einstellungen des Projekts unveränderliche Objekte
   (`Router::$config`).
 - **Stabile Adressen:** Ein Slug entsteht einmal aus dem Namen und bleibt beim Umbenennen. Ändert sich ein Pfad,
   entsteht automatisch eine 301-Weiterleitung, höchstens ein Sprung.
@@ -38,7 +38,7 @@ nur für die Startseite selbst.
 Pfade werden **relativ zur Website** gespeichert. Der Startpunkt ist `/`, die Unterseiten liegen darunter. Zwei
 Websites dürfen also beide `/kontakt` haben.
 
-Websites lassen sich auch im Code festlegen, mit `#[AsSite('shop')]` und einer Klasse, die `SiteDefinition`
+Websites lassen sich auch im Code festlegen, mit `#[AsRoutesSite('shop')]` und einer Klasse, die `SiteDefinition`
 erweitert. Eine Website aus dem Code geht der aus der Datenbank vor und ist im Backend nur lesbar, so wie die Profile
 bei TipTap.
 
@@ -92,7 +92,7 @@ greift, sowie Import und Export als CSV.
 
 ### Link-Schemata
 
-`redaxo://ID` und `media://datei.pdf` sind eingebaut. AddOns melden weitere Schemata an (`#[AsLinkScheme('detail')]`).
+`redaxo://ID` und `media://datei.pdf` sind eingebaut. AddOns melden weitere Schemata an (`#[AsRoutesLinkScheme('detail')]`).
 Sie gelten für Weiterleitungen, Canonical, Seiten-Weiterleitungen und Editoren.
 
 ## Ablauf einer Anfrage
@@ -175,9 +175,9 @@ Admins dürfen alles.
 
 | Weg | Wofür |
 |---|---|
-| `#[AsSite]` + `SiteDefinition` | Websites im Code |
-| `#[AsRouteSource]` + `RouteSource`/`TableSource` | Datensätze mit eigener Adresse (Sitemap, Meta, llms.txt) |
-| `#[AsEndpoint('/pfad')]` | eigene Adressen vor den Seiten |
-| `#[AsLinkScheme('name')]` + `LinkScheme` | eigene Link-Schemata |
+| `#[AsRoutesSite]` + `SiteDefinition` | Websites im Code |
+| `#[AsRoutesSource]` + `RouteSource`/`TableSource` | Datensätze mit eigener Adresse (Sitemap, Meta, llms.txt) |
+| `#[AsRoutesEndpoint('/pfad')]` | eigene Adressen vor den Seiten |
+| `#[AsRoutesLinkScheme('name')]` + `LinkScheme` | eigene Link-Schemata |
 | `Routes::resolver()` | dynamische Adressen ohne Speicherung |
 | Extension Points (Klassen) | `RoutesRebuilt`, `SitemapEntries`, `RobotsTxt`, `LlmsTxt`, `ArticleMeta`, `PageMetaResolved`, `RedirectMatched`, `NotFound`, `PageAddressChanged`, `ShortlinkAdded` … |

@@ -19,8 +19,8 @@ use function preg_match;
 /**
  * routes: clean addresses, websites and domains, SEO and GEO for REDAXO 6.
  *
- * Configuration in the project ({@see Router::$config}, {@see Seo\Head::$config}) and with classes ({@see AsSite},
- * {@see Attribute\AsRedirects}, {@see Attribute\AsRouteSource}, {@see Attribute\AsLinkScheme}); the backend pages are optional.
+ * Configuration in the project ({@see Router::$config}, {@see Seo\Head::$config}) and with classes ({@see AsRoutesSite},
+ * {@see Attribute\AsRoutesRedirects}, {@see Attribute\AsRoutesSource}, {@see Attribute\AsRoutesLinkScheme}); the backend pages are optional.
  */
 final class RoutesAddon extends Addon
 {

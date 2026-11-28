@@ -7,7 +7,7 @@ use Attribute;
 /**
  * Registers a website as a PHP class – versioned with the project, read-only in interfaces:
  *
- *     #[AsSite('shop', 'Shop')]
+ *     #[AsRoutesSite('shop', 'Shop')]
  *     final class ShopSite extends SiteDefinition
  *     {
  *         public function config(): array
@@ -24,7 +24,7 @@ use Attribute;
  * same key – also the main website (`main`).
  */
 #[Attribute(Attribute::TARGET_CLASS)]
-final readonly class AsSite
+final readonly class AsRoutesSite
 {
     public function __construct(
         /** Key: lowercase letters, digits, `-`, `_` */

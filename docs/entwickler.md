@@ -36,10 +36,10 @@ Head::$config = new HeadConfig(
 ## Websites und Domains
 
 ```php
-use Klxm\Routes\AsSite;
+use Klxm\Routes\AsRoutesSite;
 use Klxm\Routes\SiteDefinition;
 
-#[AsSite('main', 'Muster GmbH')]
+#[AsRoutesSite('main', 'Muster GmbH')]
 final class MainSite extends SiteDefinition
 {
     public function config(): array
@@ -64,7 +64,7 @@ final class MainSite extends SiteDefinition
     }
 }
 
-#[AsSite('shop', 'Shop')]
+#[AsRoutesSite('shop', 'Shop')]
 final class ShopSite extends SiteDefinition
 {
     public function config(): array
@@ -110,10 +110,10 @@ Router::markdownUrl($url);                              // /seite.md
 ## Datensätze mit eigener Adresse (Quellen)
 
 ```php
-use Klxm\Routes\Attribute\{AsRouteSource, FromTable, Where, Published, Join, Slug, Title, Description, Image, Modified, Noindex, Canonical, Author, Mount, SubPath};
+use Klxm\Routes\Attribute\{AsRoutesSource, FromTable, Where, Published, Join, Slug, Title, Description, Image, Modified, Noindex, Canonical, Author, Mount, SubPath};
 use Klxm\Routes\TableSource;
 
-#[AsRouteSource('news', label: 'News')]
+#[AsRoutesSource('news', label: 'News')]
 #[FromTable('rex_news', page: 12, language: 'clang_id', param: 'news_id')]
 #[Where('status', 1)]
 #[Where('category_id', 'NOT IN', [7, 8])]
@@ -154,10 +154,10 @@ Eigene Quellen ohne Tabelle schreiben `RouteSource::entries()` selbst. Nach Änd
 ## Weiterleitungen im Code
 
 ```php
-use Klxm\Routes\Attribute\AsRedirects;
+use Klxm\Routes\Attribute\AsRoutesRedirects;
 use Klxm\Routes\RedirectDefinition;
 
-#[AsRedirects('relaunch-2026')]
+#[AsRoutesRedirects('relaunch-2026')]
 final class Relaunch extends RedirectDefinition
 {
     public function rules(): iterable
@@ -176,10 +176,10 @@ Aus PHP heraus gibt es außerdem `Redirects::save()`, `Redirects::explain($adres
 ## Link-Schemata
 
 ```php
-use Klxm\Routes\Attribute\AsLinkScheme;
+use Klxm\Routes\Attribute\AsRoutesLinkScheme;
 use Klxm\Routes\LinkScheme;
 
-#[AsLinkScheme('produkt', 'Produkt')]
+#[AsRoutesLinkScheme('produkt', 'Produkt')]
 final class ProductLinks extends LinkScheme
 {
     public function url(string $value, int $languageId): ?string
@@ -195,11 +195,11 @@ gelten in Weiterleitungen, im Canonical-Feld, bei Seiten als Weiterleitung und i
 ## Eigene Adressen und Endpunkte
 
 ```php
-use Klxm\Routes\Attribute\AsEndpoint;
+use Klxm\Routes\Attribute\AsRoutesEndpoint;
 
 final class Feeds
 {
-    #[AsEndpoint('/feed.xml')]
+    #[AsRoutesEndpoint('/feed.xml')]
     public static function feed(): void
     {
         Router::respond(Feed::xml(Router::site()), 'application/rss+xml; charset=utf-8');

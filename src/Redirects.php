@@ -3,7 +3,7 @@
 namespace Klxm\Routes;
 
 use InvalidArgumentException;
-use Klxm\Routes\Attribute\AsRedirects;
+use Klxm\Routes\Attribute\AsRoutesRedirects;
 use Klxm\Routes\ExtensionPoint\RedirectMatched;
 use Normalizer;
 use Redaxo\Core\ClassDiscovery;
@@ -39,7 +39,7 @@ use function trim;
 use const PHP_URL_PATH;
 
 /**
- * Redirects (table rex_routes_redirect, classes with {@see AsRedirects}) and 404 log (rex_routes_404):
+ * Redirects (table rex_routes_redirect, classes with {@see AsRoutesRedirects}) and 404 log (rex_routes_404):
  *
  *  - Source: path without domain, optionally with ?query, optionally with * at the end (prefix); for one website or all.
  *    Target: link scheme (redaxo://ID, route://…, media://…), /path or https://…; „*“ in the target takes over the rest.
@@ -61,7 +61,7 @@ final class Redirects
     /** Requests that never go into the 404 log (attack scans, files) */
     private const string NO_LOG = '~^/(wp-|wordpress|xmlrpc|\\.|cgi-bin|phpmyadmin|pma|vendor/|assets/|media/|node_modules|composer\\.|package(-lock)?\\.json|_?config|configuration|secrets?|backup|apple-touch-icon|browserconfig\\.xml|favicon|ncss/)|\\.(map|php\\d?|phtml|asp|aspx|jsp|cgi|sql|bak|old|orig|swp|zip|gz|tar|rar|7z|ini|log|env|ya?ml|rb|ru|conf|cfg|lock|py|sh|pl|codekit\\d?|key|pem|crt|css|js)$~i';
 
-    /** @var list<array<string, mixed>>|null rules of the classes with #[AsRedirects] */
+    /** @var list<array<string, mixed>>|null rules of the classes with #[AsRoutesRedirects] */
     private static ?array $code = null;
 
     public static function normalize(string $in): string
@@ -403,7 +403,7 @@ final class Redirects
     }
 
     /**
-     * Rules from classes with #[AsRedirects] – read-only, after those of the database.
+     * Rules from classes with #[AsRoutesRedirects] – read-only, after those of the database.
      *
      * @return list<array<string, mixed>>
      */
@@ -414,7 +414,7 @@ final class Redirects
         }
         self::$code = [];
         try {
-            $found = ClassDiscovery::getInstance()->discoverByAttribute(AsRedirects::class, RedirectDefinition::class);
+            $found = ClassDiscovery::getInstance()->discoverByAttribute(AsRoutesRedirects::class, RedirectDefinition::class);
         } catch (Throwable) {
             return [];
         }

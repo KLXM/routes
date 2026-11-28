@@ -2,7 +2,7 @@
 
 namespace Klxm\Routes;
 
-use Klxm\Routes\Attribute\AsEndpoint;
+use Klxm\Routes\Attribute\AsRoutesEndpoint;
 use Klxm\Routes\ExtensionPoint\NotFound;
 use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Content\Article;
@@ -59,10 +59,10 @@ use const PHP_URL_QUERY;
  *     Router::$config = new RoutingConfig(format: UrlFormat::html());
  *
  * Extending:
- *   #[AsSite] + SiteDefinition                          websites with their domains in code
- *   #[AsRouteSource] + RouteSource/TableSource          entries with their own address (stored, sitemap, meta)
- *   #[AsEndpoint('/pfad')] on a static method           own addresses before the pages (or Router::endpoint())
- *   #[AsLinkScheme('name')] + LinkScheme                own link schemes for redirects, canonical and editors
+ *   #[AsRoutesSite] + SiteDefinition                          websites with their domains in code
+ *   #[AsRoutesSource] + RouteSource/TableSource          entries with their own address (stored, sitemap, meta)
+ *   #[AsRoutesEndpoint('/pfad')] on a static method           own addresses before the pages (or Router::endpoint())
+ *   #[AsRoutesLinkScheme('name')] + LinkScheme                own link schemes for redirects, canonical and editors
  *   Router::resolver(fn (string $path, int $lang, array $query, Site $site): ?RouteMatch)   dynamic addresses
  *   Router::gate(fn (string $path))                    before the page lookup
  *   Router::onPage(fn (int $id, int $lang, array $query))   page found (e.g. redirect old parameters)
@@ -88,7 +88,7 @@ final class Router
     /** @var list<array{match: string|callable, handler: callable, early: bool}> */
     private static array $endpoints = [];
 
-    /** @var list<array{match: string|callable, handler: callable, early: bool}>|null found via #[AsEndpoint] */
+    /** @var list<array{match: string|callable, handler: callable, early: bool}>|null found via #[AsRoutesEndpoint] */
     private static ?array $discovered = null;
 
     /** @var list<callable(string): void> */
@@ -131,7 +131,7 @@ final class Router
     // ------------------------------------------------------------------ Registering components
 
     /**
-     * Own address answered before the pages (like #[AsEndpoint]). $match: exact path ("/live"), prefix with "*"
+     * Own address answered before the pages (like #[AsRoutesEndpoint]). $match: exact path ("/live"), prefix with "*"
      * ("/proxy/*", the rest goes to the handler) or fn (string $path): bool. $handler(string $path, string $rest) ends
      * the request itself. early: even before redirecting alias domains (services like SSE, MCP).
      */
@@ -167,11 +167,11 @@ final class Router
         if (null === self::$discovered) {
             self::$discovered = [];
             try {
-                foreach (ClassDiscovery::getInstance()->discoverByMethodAttribute(AsEndpoint::class) as $e) {
+                foreach (ClassDiscovery::getInstance()->discoverByMethodAttribute(AsRoutesEndpoint::class) as $e) {
                     if (!$e['isStatic']) {
                         continue;
                     }
-                    /** @var AsEndpoint $a */
+                    /** @var AsRoutesEndpoint $a */
                     $a = $e['attribute'];
                     $match = null === $a->param ? $a->path : static fn (string $p): bool => null !== self::matches($a->path, $p) || (Core::hasRequest() && Core::getRequest()->query->has($a->param));
                     self::$discovered[] = ['match' => $match, 'handler' => [$e['class'], $e['method']], 'early' => $a->early];
@@ -788,14 +788,14 @@ final class Router
     // ------------------------------------------------------------------ Own endpoints
 
     /** @internal Keep sitemap and robots.txt out of proxy caches (otherwise the old one stays valid long after a change) */
-    #[AsEndpoint('/sitemap.xml')]
+    #[AsRoutesEndpoint('/sitemap.xml')]
     public static function sitemap(): void
     {
         self::respond(Sitemap::xml(self::site(), self::$domain) ?? '', 'application/xml; charset=utf-8', ['Cache-Control: no-cache']);
     }
 
     /** @internal Parts from Sitemap::MAX addresses: /sitemap-1.xml … */
-    #[AsEndpoint('/sitemap-*')]
+    #[AsRoutesEndpoint('/sitemap-*')]
     public static function sitemapPart(string $path, string $rest): void
     {
         if (preg_match('~^([1-9][0-9]*)\.xml$~', $rest, $m) && null !== ($xml = Sitemap::xml(self::site(), self::$domain, (int) $m[1]))) {
@@ -804,21 +804,21 @@ final class Router
     }
 
     /** @internal */
-    #[AsEndpoint('/sitemap.xsl')]
+    #[AsRoutesEndpoint('/sitemap.xsl')]
     public static function sitemapXsl(): void
     {
         self::respond(Sitemap::xsl(), 'text/xsl; charset=utf-8');
     }
 
     /** @internal */
-    #[AsEndpoint('/robots.txt')]
+    #[AsRoutesEndpoint('/robots.txt')]
     public static function robots(): void
     {
         self::respond(Robots::text(self::site(), self::$domain), 'text/plain; charset=utf-8', ['Cache-Control: no-cache']);
     }
 
     /** @internal */
-    #[AsEndpoint('/llms.txt')]
+    #[AsRoutesEndpoint('/llms.txt')]
     public static function llms(): void
     {
         if (null !== ($txt = Llms::text(self::site(), self::$domain))) {
@@ -827,7 +827,7 @@ final class Router
     }
 
     /** @internal */
-    #[AsEndpoint('/llms-full.txt')]
+    #[AsRoutesEndpoint('/llms-full.txt')]
     public static function llmsFull(): void
     {
         if (null !== ($txt = Llms::text(self::site(), self::$domain, true))) {

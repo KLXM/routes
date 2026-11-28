@@ -2,7 +2,7 @@
 
 namespace Klxm\Routes;
 
-use Klxm\Routes\Attribute\AsEndpoint;
+use Klxm\Routes\Attribute\AsRoutesEndpoint;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\AsExtension;
 use Redaxo\Core\MediaManager\ExtensionPoint\MediaManagerUrl;
@@ -31,7 +31,7 @@ final class MediaUrls
     }
 
     /** @internal /media/{typ}/{datei} → Media Manager */
-    #[AsEndpoint('/media/*', early: true)]
+    #[AsRoutesEndpoint('/media/*', early: true)]
     public static function serve(string $path, string $rest): void
     {
         if (!Router::config()->mediaUrls || !preg_match('~^([a-z0-9_-]+)/([^/]+)$~i', $rest, $m) || !MediaTypeRegistry::has($m[1])) {

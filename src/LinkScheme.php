@@ -3,7 +3,7 @@
 namespace Klxm\Routes;
 
 /**
- * A link scheme, see {@see Attribute\AsLinkScheme}. Built in: `redaxo://ID[@language][#anchor]` (page),
+ * A link scheme, see {@see Attribute\AsRoutesLinkScheme}. Built in: `redaxo://ID[@language][#anchor]` (page),
  * `route://source/ID[@language]` (entry of a source), `media://datei.pdf` (media pool).
  */
 abstract class LinkScheme

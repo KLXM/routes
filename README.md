@@ -151,7 +151,7 @@ Important for GEO: put the main content into `<main>`. The Markdown version and 
 ## In code
 
 ```php
-#[AsSite('main', 'Muster GmbH')]
+#[AsRoutesSite('main', 'Muster GmbH')]
 final class MainSite extends SiteDefinition
 {
     public function config(): array
@@ -163,7 +163,7 @@ final class MainSite extends SiteDefinition
     }
 }
 
-#[AsRouteSource('news', label: 'News')]
+#[AsRoutesSource('news', label: 'News')]
 #[FromTable('rex_news', page: 12, param: 'news_id')]
 #[Where('status', 1)]
 #[Published(from: 'publish_date', until: 'publish_until')]

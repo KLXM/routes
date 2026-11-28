@@ -43,7 +43,7 @@ use const PREG_SET_ORDER;
 /**
  * Records of a table as addresses – with attributes only, no code (or as a profile in the interface, {@see ProfileSource}):
  *
- *     #[AsRouteSource('news', label: 'News')]
+ *     #[AsRoutesSource('news', label: 'News')]
  *     #[FromTable('rex_news', page: 12, language: 'clang_id', param: 'news_id')]
  *     #[Where('status', 1)]                                   conditions (repeatable)
  *     #[Published(from: 'publish_date', until: 'publish_until')]   publishing date/period, checked on every request

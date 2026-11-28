@@ -19,7 +19,7 @@ final readonly class Site
 
     /**
      * @param list<int> $languages languages of the website, the first is the default language without prefix; empty = all
-     * @param class-string<SiteDefinition>|null $class class if the website comes from code ({@see AsSite})
+     * @param class-string<SiteDefinition>|null $class class if the website comes from code ({@see AsRoutesSite})
      */
     public function __construct(
         public string $key,

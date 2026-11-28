@@ -2,7 +2,7 @@
 
 namespace Klxm\Routes;
 
-use Klxm\Routes\Attribute\AsLinkScheme;
+use Klxm\Routes\Attribute\AsRoutesLinkScheme;
 use Redaxo\Core\ClassDiscovery;
 use Redaxo\Core\Language\Language;
 use Throwable;
@@ -12,7 +12,7 @@ use function str_starts_with;
 use function trim;
 
 /**
- * Link schemes ({@see AsLinkScheme}) and the targets of redirects, canonical fields and page redirects:
+ * Link schemes ({@see AsRoutesLinkScheme}) and the targets of redirects, canonical fields and page redirects:
  * a link scheme (`redaxo://12`), a path (`/kontakt`) or an absolute address (`https://…`).
  */
 final class LinkSchemes
@@ -81,7 +81,7 @@ final class LinkSchemes
         }
         self::$schemes = [];
         try {
-            foreach (ClassDiscovery::getInstance()->discoverByAttribute(AsLinkScheme::class, LinkScheme::class) as $class => $attr) {
+            foreach (ClassDiscovery::getInstance()->discoverByAttribute(AsRoutesLinkScheme::class, LinkScheme::class) as $class => $attr) {
                 if (preg_match('~^[a-z][a-z0-9-]{0,31}$~', $attr->scheme) && !isset(self::$schemes[$attr->scheme])) {
                     self::$schemes[$attr->scheme] = [new $class(), $attr->label];
                 }

@@ -2,7 +2,7 @@
 
 namespace Klxm\Routes\LinkScheme;
 
-use Klxm\Routes\Attribute\AsLinkScheme;
+use Klxm\Routes\Attribute\AsRoutesLinkScheme;
 use Klxm\Routes\LinkScheme;
 use Override;
 use Redaxo\Core\Content\Article;
@@ -11,7 +11,7 @@ use Redaxo\Core\Filesystem\Url;
 use function preg_match;
 
 /** redaxo://ID[@language][#anchor] – a page, following renaming and moving */
-#[AsLinkScheme('redaxo', 'Seite')]
+#[AsRoutesLinkScheme('redaxo', 'Seite')]
 final class PageLink extends LinkScheme
 {
     #[Override]

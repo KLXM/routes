@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.5 – 2026-11-28
+
+- **Umbenannt (Bruch):** Die Attribute tragen den Namen des AddOns, damit im Projektcode erkennbar ist, wem sie gehören, und nichts mit späteren Attributen des Cores kollidiert: `#[AsSite]` → `#[AsRoutesSite]`, `#[AsEndpoint]` → `#[AsRoutesEndpoint]`, `#[AsLinkScheme]` → `#[AsRoutesLinkScheme]`, `#[AsRedirects]` → `#[AsRoutesRedirects]`, `#[AsRouteSource]` → `#[AsRoutesSource]`. Eigene Klassen bitte anpassen (Attribut und `use`-Zeile).
+
 ## 1.0.0-beta.4 – 2026-11-28
 
 - Lässt sich nicht zusammen mit yrewrite installieren (`conflict` in composer.json): Zwei Rewriter für dieselben Anfragen führen zu Weiterleitungsschleifen und 404. Umstieg: yrewrite entfernen, dann routes installieren.

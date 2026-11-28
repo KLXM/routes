@@ -2,7 +2,7 @@
 
 namespace Klxm\Routes\LinkScheme;
 
-use Klxm\Routes\Attribute\AsLinkScheme;
+use Klxm\Routes\Attribute\AsRoutesLinkScheme;
 use Klxm\Routes\LinkScheme;
 use Override;
 use Redaxo\Core\MediaPool\Media;
@@ -10,7 +10,7 @@ use Redaxo\Core\MediaPool\Media;
 use function str_replace;
 
 /** media://datei.pdf – a file of the media pool */
-#[AsLinkScheme('media', 'Datei')]
+#[AsRoutesLinkScheme('media', 'Datei')]
 final class MediaLink extends LinkScheme
 {
     #[Override]

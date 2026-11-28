@@ -2,7 +2,7 @@
 
 namespace Klxm\Routes\LinkScheme;
 
-use Klxm\Routes\Attribute\AsLinkScheme;
+use Klxm\Routes\Attribute\AsRoutesLinkScheme;
 use Klxm\Routes\LinkScheme;
 use Klxm\Routes\Router;
 use Klxm\Routes\RouteSource;
@@ -11,7 +11,7 @@ use Override;
 use function preg_match;
 
 /** route://source/ID[@language] – an entry of a source ({@see RouteSource}) */
-#[AsLinkScheme('route', 'Eintrag')]
+#[AsRoutesLinkScheme('route', 'Eintrag')]
 final class EntryLink extends LinkScheme
 {
     #[Override]
