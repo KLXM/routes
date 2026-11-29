@@ -25,7 +25,7 @@ final class RoutesRebuildCommand extends AbstractCommand
 
                 return Command::FAILURE;
             }
-            $io->success(sprintf('%s: %d Adressen.', $source, Routes::rebuildSource($source)));
+            $io->success(sprintf('%s: %d addresses.', $source, Routes::rebuildSource($source)));
 
             return Command::SUCCESS;
         }
@@ -35,7 +35,7 @@ final class RoutesRebuildCommand extends AbstractCommand
             $rows[] = [$key, $s->label(), count(iterator_to_array(Routes::entries($key), false))];
         }
         if ($rows) {
-            $io->table(['Source', 'Name', 'Adressen'], $rows);
+            $io->table(['Source', 'Name', 'Addresses'], $rows);
         }
         $io->success(sprintf('%d pages rebuilt.', count(Routes::all())));
 

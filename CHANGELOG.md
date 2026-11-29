@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-beta.9 – 2026-11-29
+
+- Anweisungen für KI-Assistenten: `AGENTS.md`, `CLAUDE.md` und die Skills `routes-quelle` (Adressen für Einträge einer Tabelle) und `routes-website` (weitere Website und Domains) unter `.claude/skills/`.
+- `routes:rebuild` gibt englisch aus wie die übrige Konsole.
+
 ## 1.0.0-beta.8 – 2026-11-29
 
 - `Router::localize($href, $languageId)`: Ein eingetippter Pfad wie `/news` wird zur Adresse derselben Seite in der Sprache der aktuellen Seite (`/en/news`). Das gilt für Seiten und Einträge von Quellen. Externe Adressen, unbekannte Pfade sowie Query und Anker bleiben, wie sie sind.
