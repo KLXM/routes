@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht
+
+- **Seitenleiste „SEO & KI“ im Backend kompakter:** Kopf mit Punktzahl als Badge und kurzer Zusammenfassung („1 offen · 2 Tipps“); die Hinweise stehen zugeklappt in „Hinweise (n)“. Die Felder sind in aufklappbare Gruppen geteilt – „Suchmaschinen“ (Adresse, Titel, Beschreibung, Art der Seite), „Soziale Netzwerke“ (Bild), „Sichtbarkeit“, „Kanonisch & Weiterleitung“. Gruppen mit Inhalt sind offen. Alle Felder nutzen die volle Breite (Formular-Komponenten des Cores).
+- **Linkauswahl mit Umschalter „Seite | Adresse“** (`Backend\LinkInput`) für kanonische Adresse, Weiterleitung der Seite und das Ziel neuer Weiterleitungen: „Seite“ öffnet die Linkmap des Cores, „Adresse“ nimmt `/pfad` oder `https://…` an. Gespeichert wird wie bisher `redaxo://ID` oder die Adresse; ohne JavaScript bleibt das freie Feld.
+- Bild für soziale Netzwerke mit der Medienauswahl des Cores.
+- Websites: Startpunkt und 404-Seite mit der Linkauswahl des Cores statt Artikel-ID.
+
 ## 1.0.0-beta.9 – 2026-11-29
 
 - Anweisungen für KI-Assistenten: `AGENTS.md`, `CLAUDE.md` und die Skills `routes-quelle` (Adressen für Einträge einer Tabelle) und `routes-website` (weitere Website und Domains) unter `.claude/skills/`.

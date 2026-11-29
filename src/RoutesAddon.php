@@ -7,11 +7,14 @@ use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Addon\OwnedSchema;
 use Redaxo\Core\Backend\MainPage;
 use Redaxo\Core\Backend\Page;
+use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\Filesystem\File;
 use Redaxo\Core\Filesystem\Path;
+use Redaxo\Core\Http\Request;
 use Redaxo\Core\Translation\I18n;
+use Redaxo\Core\View\Asset;
 
 use function is_file;
 use function preg_match;
@@ -74,5 +77,9 @@ final class RoutesAddon extends Addon
         }
         // IndexNow: /{key}.txt
         Router::endpoint(static fn (string $p): bool => 1 === preg_match('~^/[a-zA-Z0-9-]{8,128}\.txt$~', $p), IndexNow::keyFile(...));
+        // link fields with the linkmap (Backend\LinkInput): SEO sidebar of pages and the pages of routes
+        if (Core::isBackend() && 1 === preg_match('~^(content|routes)(/|$)~', Request::get('page', 'string', ''))) {
+            Asset::addJsFile($this->getAssetsUrl('backend.js'));
+        }
     }
 }

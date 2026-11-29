@@ -1,5 +1,6 @@
 <?php
 
+use Klxm\Routes\Backend\LinkInput;
 use Klxm\Routes\Redirects;
 use Klxm\Routes\Site;
 use Klxm\Routes\Sites;
@@ -30,7 +31,7 @@ if ('' !== $func) {
         try {
             switch ($func) {
                 case 'save':
-                    Redirects::save(['source' => Request::post('source', 'string', ''), 'target' => Request::post('target', 'string', ''), 'code' => Request::post('code', 'int', 301),
+                    Redirects::save(['source' => Request::post('source', 'string', ''), 'target' => preg_replace('~^\s*(\d+)\s*$~', 'redaxo://$1', Request::post('target', 'string', '')), 'code' => Request::post('code', 'int', 301),
                         'site' => Request::post('site', 'string', ''), 'note' => Request::post('note', 'string', ''), 'keep_query' => Request::post('keep_query', 'bool', false) ? 1 : 0,
                         'expires' => Request::post('expires', 'string', '') ?: null]);
                     echo Message::success(I18n::msg('routes_saved'));
@@ -63,7 +64,7 @@ $post = static fn (string $func, string $inner, string $attrs = ''): string => '
 
 $add = $post('save', '<table class="rex-table"><tbody>'
     . '<tr><th>' . I18n::msg('routes_source_label') . '</th><td><input class="rex-input" name="source" required placeholder="/alte-seite, /alt/*"></td></tr>'
-    . '<tr><th>' . I18n::msg('routes_target_label') . '</th><td><input class="rex-input" name="target" placeholder="redaxo://12, /pfad, https://…, media://datei.pdf"></td></tr>'
+    . '<tr><th><label for="routes-redirect-target">' . I18n::msg('routes_target_label') . '</label></th><td>' . LinkInput::render('target', 'routes-redirect-target', '', null, I18n::msg('routes_redirect_target_placeholder')) . '</td></tr>'
     . '<tr><th>' . I18n::msg('routes_code_label') . '</th><td><select class="rex-input" name="code"><option value="301">' . I18n::msg('routes_code_301') . '</option><option value="308">' . I18n::msg('routes_code_308') . '</option><option value="302">' . I18n::msg('routes_code_302') . '</option><option value="307">' . I18n::msg('routes_code_307') . '</option><option value="303">' . I18n::msg('routes_code_303') . '</option><option value="410">' . I18n::msg('routes_code_410') . '</option></select></td></tr>'
     . '<tr><th>' . I18n::msg('routes_website') . '</th><td><select class="rex-input" name="site">' . $sites . '</select></td></tr>'
     . '<tr><th>' . I18n::msg('routes_expires') . '</th><td><input class="rex-input" type="date" name="expires"></td></tr>'

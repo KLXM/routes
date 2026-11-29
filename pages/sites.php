@@ -9,6 +9,7 @@ use Klxm\Routes\Sites;
 use Klxm\Routes\SiteSettings;
 use Redaxo\Core\Content\Article;
 use Redaxo\Core\Filesystem\Url;
+use Redaxo\Core\Form\Widget\ArticleInput;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Language\Language;
 use Redaxo\Core\Security\CsrfToken;
@@ -38,6 +39,9 @@ if ('' !== $func) {
                     }
                     $languages = array_values(array_filter(array_map('intval', (array) Request::post('languages', 'array', [])), Language::exists(...)));
                     $notFound = Request::post('notfound', 'int', 0);
+                    if (Site::MAIN !== $key && !(Sites::get($key)?->isMain() ?? false) && !Article::get(Request::post('root', 'int', 0))) {
+                        throw new InvalidArgumentException(I18n::msg('routes_error_root'));   // the article picker has no „required“
+                    }
                     Sites::save(new Site($key, trim(Request::post('name', 'string', '')), Request::post('root', 'int', 0), Request::post('single', 'bool', false),
                         Request::post('mirror', 'bool', false), $notFound > 0 && Article::get($notFound) ? $notFound : null,
                         count($languages) === Language::count() ? [] : $languages, $settings));
@@ -86,12 +90,13 @@ $siteForm = static function (?Site $site) use ($form, $check): string {
         $ai .= '<option value="' . $c->value . '"' . ($s->ai === $c ? ' selected' : '') . '>' . I18n::msg('routes_ai_' . $c->value) . '</option>';
     }
     $main = null !== $site && $site->isMain();
+    $id = static fn (string $field): string => 'routes-site-' . ($site->key ?? 'new') . '-' . $field;
     $inner = '<input type="hidden" name="key" value="' . escape($site->key ?? '') . '"><table class="rex-table"><tbody>'
         . (null === $site ? '<tr><th>' . I18n::msg('routes_key') . '</th><td><input class="rex-input" name="new_key" required pattern="[a-z0-9][a-z0-9_-]{0,63}" placeholder="shop"></td></tr>' : '')
         . '<tr><th>' . I18n::msg('routes_name') . '</th><td><input class="rex-input" name="name" value="' . escape($site->name ?? '') . '"' . $d . '></td></tr>'
-        . ($main ? '' : '<tr><th>' . I18n::msg('routes_root') . '</th><td><input class="rex-input" type="number" name="root" value="' . ($site->root ?? '') . '" required' . $d . '><br>'
+        . ($main ? '' : '<tr><th><label for="' . $id('root') . '">' . I18n::msg('routes_root') . '</label></th><td>' . new ArticleInput('root', $id('root'), $site?->root ?: null, disabled: $dis)->render()
             . $check('single', $site->single ?? false, I18n::msg('routes_single'), $dis) . $check('mirror', $site->mirror ?? false, I18n::msg('routes_mirror'), $dis) . '</td></tr>')
-        . '<tr><th>' . I18n::msg('routes_notfound') . '</th><td><input class="rex-input" type="number" name="notfound" value="' . ($site?->notFound ?? '') . '"' . $d . '></td></tr>'
+        . '<tr><th><label for="' . $id('notfound') . '">' . I18n::msg('routes_notfound') . '</label></th><td>' . new ArticleInput('notfound', $id('notfound'), $site?->notFound, disabled: $dis)->render() . '</td></tr>'
         . '<tr><th>' . I18n::msg('routes_languages') . '</th><td>' . $langs . '</td></tr>'
         . '<tr><th>' . I18n::msg('routes_title_template') . '</th><td><input class="rex-input" name="s[title]" value="' . escape($s->title) . '"' . $d . '><p class="rex-field-note">{title} {sep} {site} {parent} {lang} {domain}</p></td></tr>'
         . '<tr><th>' . I18n::msg('routes_site_description') . '</th><td><textarea class="rex-input" name="s[description]" rows="2"' . $d . '>' . escape($s->description) . '</textarea></td></tr>'
