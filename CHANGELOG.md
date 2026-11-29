@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.8 – 2026-11-29
+
+- `Router::localize($href, $languageId)`: Ein eingetippter Pfad wie `/news` wird zur Adresse derselben Seite in der Sprache der aktuellen Seite (`/en/news`). Das gilt für Seiten und Einträge von Quellen. Externe Adressen, unbekannte Pfade sowie Query und Anker bleiben, wie sie sind.
+
 ## 1.0.0-beta.7 – 2026-11-28
 
 - **Sitemap im Browser als Tabelle, auch in Chrome:** Chrome wendet kein XSLT mehr an. Menschen im Browser bekommen deshalb direkt eine HTML-Tabelle (Adresse, Sprachen, Bilder, Änderung; `noindex`), Suchmaschinen und alle anderen weiter das XML. `?view=xml` zeigt das XML.

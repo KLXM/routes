@@ -569,6 +569,43 @@ final class Router
         return null === $path ? '' : self::build($id, $path, Routes::isCategory($id, $languageId), $languageId, $params, Routes::site($id, $languageId));
     }
 
+    /**
+     * Internal address in the language of the context: a path of a page or entry in another language
+     * (e.g. „/news“ on an English page) becomes the address of the same page in $languageId („/en/news“).
+     * Anything else stays unchanged: external addresses, unknown paths, addresses already in that language.
+     * Query and anchor stay.
+     */
+    public static function localize(string $href, ?int $languageId = null): string
+    {
+        if (!str_starts_with($href, '/') || str_starts_with($href, '//')) {
+            return $href;
+        }
+        $target = $languageId ?: Language::getCurrentId();
+        $cut = strcspn($href, '?#');
+        $path = '/' . trim(rawurldecode(substr($href, 0, $cut)), '/');
+        $tail = substr($href, $cut);
+        try {
+            $site = self::site();
+            [$lang, $rest] = Sites::splitLanguage($path, $site, self::$domain);
+            if ($lang === $target) {
+                return $href;
+            }
+            $key = self::config()->format->strip($rest);
+            $id = Routes::find($key, $lang, $site->key) ?? ('' !== $key ? Routes::findInsensitive($key, $lang, $site->key) : null);
+            if (null !== $id) {
+                $url = self::url($id, $target);
+            } elseif ('' !== $key && null !== ($e = Routes::findEntry($key, $lang, $site->key))) {
+                $url = self::urlFor($e->source, $e->id, $target);
+            } else {
+                return $href;
+            }
+        } catch (Throwable) {
+            return $href;
+        }
+
+        return '' !== $url ? $url . $tail : $href;
+    }
+
     /** Address of a source entry ('' = none) */
     public static function urlFor(string $source, string|int $id, ?int $languageId = null, array $params = []): string
     {
