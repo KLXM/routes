@@ -20,6 +20,10 @@ Addresses, domains, SEO fields and `sitemap.xml` stay with yrewrite. routes adds
 
 With fluid plus, “SEO & AI”, shortlinks and switching the domain are also in the editor on the website.
 
+![Settings per domain](docs/screenshots/domains.jpg)
+
+![SEO & AI in the editor](docs/screenshots/seo-ki.jpg)
+
 ## Installation
 
 ```bash
@@ -71,5 +75,5 @@ class with `#[AsRoutesLinkScheme]`. More in [docs/entwickler.md](docs/entwickler
 ## Coming from the earlier version (up to 1.0.0-beta.12)
 
 Up to beta.12 routes was a rewriter of its own. That is gone: addresses, websites, SEO fields and record sources are now
-yrewrite’s task (or that of a rewriter for records). With fluid, `php bin/console fluid:import:routes` takes the domain, SEO
-values and old addresses over to yrewrite. Redirects and shortlinks stay in routes. The old tables are not deleted.
+yrewrite’s task (or that of a rewriter for records). `php bin/console routes:import:yrewrite` takes the domain, SEO values and
+old addresses over to yrewrite (with fluid rather `fluid:import:routes`, it also knows records). Redirects and shortlinks stay in routes. The old tables are not deleted.

@@ -53,7 +53,7 @@ routes_error_loop = The redirect would point to itself.
 
 # Interface
 routes_all = all
-routes_all_sites = all websites
+routes_all_sites = all domains
 routes_docs_overview = Overview
 routes_docs_developer = For developers
 routes_ai_allow = allow all
@@ -78,7 +78,7 @@ routes_code_302 = 302 – temporary
 routes_code_307 = 307 – temporary, method kept
 routes_code_303 = 303 – see other
 routes_code_410 = 410 – gone (no target)
-routes_website = Website
+routes_website = Domain
 routes_expires = Valid until
 routes_note = Note
 routes_keep_query = Keep the parameters of the request

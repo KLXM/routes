@@ -1,7 +1,7 @@
 routes_title = yrewrite extras (routes)
 routes_perm_base = Adressen & SEO: Prüfung und 404-Protokoll sehen
 routes_perm_redirects = Adressen & SEO: Weiterleitungen und Kurzlinks pflegen
-routes_perm_sites = Adressen & SEO: Websites, Domains und Einstellungen ändern
+routes_perm_sites = yrewrite extras: Einstellungen der Domains ändern
 routes_redirects = Weiterleitungen
 routes_docs = Hilfe
 routes_saved = Gespeichert.
@@ -42,7 +42,7 @@ routes_advice_alt = Bilder ohne Alternativtext: {0}. Beschreiben Sie, was zu seh
 routes_advice_vague = Links mit Texten wie „hier“ oder „mehr“: {0}. Besser ist, was den Leser erwartet: „Anmeldeformular für den Kurs“.
 routes_advice_internal = Die Seite verlinkt keine andere Seite der Website. Passende Verweise helfen Lesern weiter und zeigen Suchmaschinen und KI Zusammenhänge.
 routes_advice_stale = Die Seite wurde seit über einem Jahr nicht geändert. Prüfen Sie, ob alles noch stimmt – Aktualität zählt für Suchmaschinen und KI-Antworten.
-routes_advice_ai_blocked = Die Website sperrt alle KI-Crawler – Inhalte erscheinen nicht in ChatGPT, Claude, Perplexity & Co. (Einstellung der Website).
+routes_advice_ai_blocked = Die Website sperrt alle KI-Crawler – Inhalte erscheinen nicht in ChatGPT, Claude, Perplexity & Co. (Einstellung der Domain).
 
 # Prüfung (Check)
 
@@ -53,7 +53,7 @@ routes_error_loop = Die Weiterleitung würde auf sich selbst zeigen.
 
 # Oberfläche
 routes_all = alle
-routes_all_sites = alle Websites
+routes_all_sites = alle Domains
 routes_docs_overview = Überblick
 routes_docs_developer = Für Entwickler
 routes_ai_allow = alle erlauben
@@ -78,7 +78,7 @@ routes_code_302 = 302 – vorübergehend
 routes_code_307 = 307 – vorübergehend, Methode bleibt
 routes_code_303 = 303 – siehe andere Seite
 routes_code_410 = 410 – gelöscht (ohne Ziel)
-routes_website = Website
+routes_website = Domain
 routes_expires = Gültig bis
 routes_note = Notiz
 routes_keep_query = Parameter der Anfrage übernehmen
