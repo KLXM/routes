@@ -2,11 +2,14 @@
 
 namespace Klxm\Routes;
 
+use Klxm\Nav\ExtensionPoint\NavCategoryCheck;
+use Klxm\Nav\ExtensionPoint\NavStart;
 use Override;
 use Redaxo\Core\Addon\Addon;
 use Redaxo\Core\Addon\OwnedSchema;
 use Redaxo\Core\Backend\MainPage;
 use Redaxo\Core\Backend\Page;
+use Redaxo\Core\Content\Category;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\Extension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
@@ -16,6 +19,8 @@ use Redaxo\Core\Http\Request;
 use Redaxo\Core\Translation\I18n;
 use Redaxo\Core\View\Asset;
 
+use function class_exists;
+use function in_array;
 use function is_file;
 use function preg_match;
 
@@ -74,6 +79,24 @@ final class RoutesAddon extends Addon
                 Sites::reset();
                 Routes::rebuild(true);
             }, ExtensionLevel::Early);
+        }
+        // klxm/nav (optional): the navigation starts at the current website and leaves out the page trees of the others
+        if (class_exists(NavStart::class)) {
+            Extension::register(NavStart::class, static function (NavStart $ep): int|array {
+                $site = Router::site();
+                if ($site->isMain()) {
+                    return $ep->subject;
+                }
+
+                // a single page (landing page) or a website without its category has no navigation
+                return $site->single || null === Category::get($site->root) ? [] : $site->root;
+            });
+            Extension::register(NavCategoryCheck::class, static function (NavCategoryCheck $ep): bool {
+                static $foreign = null;
+                $foreign ??= Sites::foreignRoots(Router::site());
+
+                return $ep->subject && !in_array($ep->category->id, $foreign, true);
+            });
         }
         // IndexNow: /{key}.txt
         Router::endpoint(static fn (string $p): bool => 1 === preg_match('~^/[a-zA-Z0-9-]{8,128}\.txt$~', $p), IndexNow::keyFile(...));
