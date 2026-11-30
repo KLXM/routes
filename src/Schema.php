@@ -4,6 +4,7 @@ namespace Klxm\Routes;
 
 use Redaxo\Core\Database\Column;
 use Redaxo\Core\Database\Index;
+use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Database\Table;
 
 /**
@@ -11,82 +12,16 @@ use Redaxo\Core\Database\Table;
  */
 final class Schema
 {
-    public const array TABLES = [Sites::TABLE, Sites::DOMAIN_TABLE, Routes::TABLE, Routes::ENTRY_TABLE, Pages::TABLE, Redirects::TABLE, Redirects::TABLE_404, IndexNow::TABLE, ProfileSource::TABLE, Sso::TOKEN_TABLE, Sso::SESSION_TABLE];
+    /** Tables of the rewriter until 1.0.0-beta.12 – kept, read by `fluid:import:routes` */
+    public const array LEGACY = ['rex_routes_site', 'rex_routes_domain', 'rex_routes_path', 'rex_routes_entry', 'rex_routes_page', 'rex_routes_profile'];
+
+    public const array TABLES = [Redirects::TABLE, Redirects::TABLE_404, IndexNow::TABLE, Sso::TOKEN_TABLE, Sso::SESSION_TABLE];
 
     public static function install(): void
     {
-        Table::get(Sites::TABLE)
-            ->ensureColumn(new Column('key', 'varchar(64)'))
-            ->ensureColumn(new Column('name', 'varchar(191)'))
-            ->ensureColumn(new Column('root_id', 'int(10) unsigned', false, '0'))
-            ->ensureColumn(new Column('single', 'tinyint(1)', false, '0'))
-            ->ensureColumn(new Column('mirror', 'tinyint(1)', false, '0'))
-            ->ensureColumn(new Column('notfound_id', 'int(10) unsigned', true))
-            ->ensureColumn(new Column('languages', 'varchar(255)', false, ''))
-            ->ensureColumn(new Column('settings', 'mediumtext', true))
-            ->ensureColumn(new Column('prio', 'int(10)', false, '0'))
-            ->setPrimaryKey(['key'])
-            ->ensure();
-        Table::get(Sites::DOMAIN_TABLE)
-            ->ensurePrimaryIdColumn()
-            ->ensureColumn(new Column('host', 'varchar(191)'))
-            ->ensureColumn(new Column('site', 'varchar(64)', false, Site::MAIN))
-            ->ensureColumn(new Column('role', 'varchar(10)', false, 'primary'))
-            ->ensureColumn(new Column('languages', 'varchar(255)', false, ''))
-            ->ensureColumn(new Column('https', 'tinyint(1)', false, '0'))
-            ->ensureColumn(new Column('note', 'varchar(191)', true))
-            ->ensureIndex(new Index('host', ['host'], Index::UNIQUE))
-            ->ensure();
-        Table::get(Routes::TABLE)
-            ->ensureColumn(new Column('article_id', 'int(10) unsigned'))
-            ->ensureColumn(new Column('language_id', 'int(10) unsigned'))
-            ->ensureColumn(new Column('site', 'varchar(64)', false, Site::MAIN))
-            ->ensureColumn(new Column('slug', 'varchar(191)'))
-            ->ensureColumn(new Column('path', 'varchar(500)'))
-            ->ensureColumn(new Column('own_path', 'tinyint(1)', false, '0'))
-            ->ensureColumn(new Column('hide', 'tinyint(1)', false, '0'))
-            ->ensureColumn(new Column('forward_id', 'int(10) unsigned', true))
-            ->setPrimaryKey(['article_id', 'language_id'])
-            ->ensureIndex(new Index('site_path', ['site', 'language_id', 'path']))
-            ->ensure();
-        Table::get(Routes::ENTRY_TABLE)
-            ->ensureColumn(new Column('source', 'varchar(64)'))
-            ->ensureColumn(new Column('entity', 'varchar(191)'))
-            ->ensureColumn(new Column('language_id', 'int(10) unsigned'))
-            ->ensureColumn(new Column('site', 'varchar(64)', false, Site::MAIN))
-            ->ensureColumn(new Column('article_id', 'int(10) unsigned'))
-            ->ensureColumn(new Column('slug', 'varchar(191)'))
-            ->ensureColumn(new Column('path', 'varchar(500)'))
-            ->ensureColumn(new Column('params', 'text', true))
-            ->ensureColumn(new Column('modified', 'int(10) unsigned', true))
-            ->ensureColumn(new Column('sitemap', 'tinyint(1)', false, '1'))
-            ->ensureColumn(new Column('images', 'text', true))
-            ->ensureColumn(new Column('valid_from', 'int(10) unsigned', true))
-            ->ensureColumn(new Column('valid_until', 'int(10) unsigned', true))
-            ->ensureColumn(new Column('noindex', 'tinyint(1)', false, '0'))
-            ->ensureColumn(new Column('canonical', 'varchar(500)', false, ''))
-            ->setPrimaryKey(['source', 'entity', 'language_id'])
-            ->ensureIndex(new Index('site_path', ['site', 'language_id', 'path']))
-            ->ensure();
-        Table::get(Pages::TABLE)
-            ->ensureColumn(new Column('article_id', 'int(10) unsigned'))
-            ->ensureColumn(new Column('language_id', 'int(10) unsigned'))
-            ->ensureColumn(new Column('title', 'varchar(191)', false, ''))
-            ->ensureColumn(new Column('description', 'text', true))
-            ->ensureColumn(new Column('image', 'varchar(191)', false, ''))
-            ->ensureColumn(new Column('noindex', 'tinyint(1)', false, '0'))
-            ->ensureColumn(new Column('nofollow', 'tinyint(1)', false, '0'))
-            ->ensureColumn(new Column('canonical', 'varchar(500)', false, ''))
-            ->ensureColumn(new Column('redirect', 'varchar(500)', false, ''))
-            ->ensureColumn(new Column('redirect_code', 'smallint(3)', false, '301'))
-            ->ensureColumn(new Column('sitemap', 'tinyint(1)', false, '1'))
-            ->ensureColumn(new Column('type', 'varchar(40)', false, 'WebPage'))
-            ->ensureColumn(new Column('updated', 'datetime', true))
-            ->setPrimaryKey(['article_id', 'language_id'])
-            ->ensure();
         Table::get(Redirects::TABLE)
             ->ensurePrimaryIdColumn()
-            ->ensureColumn(new Column('site', 'varchar(64)', false, ''))
+            ->ensureColumn(new Column('site', 'varchar(191)', false, ''))
             ->ensureColumn(new Column('source', 'varchar(500)'))
             ->ensureColumn(new Column('source_hash', 'varchar(40)'))
             ->ensureColumn(new Column('wildcard', 'tinyint(1)', false, '0'))
@@ -105,7 +40,7 @@ final class Schema
             ->ensure();
         Table::get(Redirects::TABLE_404)
             ->ensurePrimaryIdColumn()
-            ->ensureColumn(new Column('site', 'varchar(64)', false, Site::MAIN))
+            ->ensureColumn(new Column('site', 'varchar(191)', false, ''))
             ->ensureColumn(new Column('path', 'varchar(500)'))
             ->ensureColumn(new Column('path_hash', 'varchar(40)'))
             ->ensureColumn(new Column('hits', 'int(10) unsigned', false, '1'))
@@ -119,14 +54,6 @@ final class Schema
             ->ensureColumn(new Column('host', 'varchar(191)'))
             ->ensureColumn(new Column('queued', 'datetime'))
             ->setPrimaryKey(['url_hash'])
-            ->ensure();
-        Table::get(ProfileSource::TABLE)
-            ->ensureColumn(new Column('key', 'varchar(64)'))
-            ->ensureColumn(new Column('label', 'varchar(191)'))
-            ->ensureColumn(new Column('config', 'mediumtext'))
-            ->ensureColumn(new Column('active', 'tinyint(1)', false, '1'))
-            ->ensureColumn(new Column('prio', 'int(10)', false, '0'))
-            ->setPrimaryKey(['key'])
             ->ensure();
         Table::get(Sso::TOKEN_TABLE)
             ->ensurePrimaryIdColumn()
@@ -150,6 +77,7 @@ final class Schema
             ->setPrimaryKey(['session_id'])
             ->ensureIndex(new Index('group_key', ['group_key']))
             ->ensure();
-        Routes::rebuild(true);
+        // rules of the former main website apply to all domains
+        Sql::factory()->setQuery("UPDATE " . Redirects::TABLE . " SET site = '' WHERE site = 'main'");
     }
 }

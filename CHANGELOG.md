@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht (Zweig feat/yrewrite-extension)
+
+- **routes ergänzt jetzt yrewrite** und ist kein eigener Rewriter mehr (verlangt `yakamara/yrewrite` ^3). Es bleiben: llms.txt, Markdown-Fassungen, KI-Crawler, Linkvorschau, Weiterleitungen mit Platzhaltern und 410, 404-Protokoll, Kurzlinks, IndexNow, „SEO & KI“ und eine Anmeldung für alle Domains.
+- **Einstellungen je Domain** im Backend oder als Klasse (`#[AsRoutesDomain]`, ersetzt `#[AsRoutesSite]`).
+- **Entfällt:** eigene Adressen und Endungen, Websites, SEO-Felder, Quellen für Datensätze, Sitemap, `#[AsRoutesEndpoint]` – das machen yrewrite, fluid oder ein Rewriter für Datensätze. Die alten Tabellen bleiben erhalten.
+- Fehler behoben: Regeln aus dem Code ohne `code` wurden verworfen.
+
 ## 1.0.0-beta.12 – 2026-11-30
 
 - Navigation mit nav: Die Seitenbäume der anderen Websites werden je Website gemerkt, nicht einmal je Aufruf – falls ein Aufruf Navigationen für mehrere Websites baut.

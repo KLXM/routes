@@ -1,38 +1,23 @@
 # AGENTS.md – Regeln für Beiträge (Menschen und KI)
 
-**klxm/routes** gibt REDAXO 6 feste Adressen, mehrere Websites mit eigenen Domains, Weiterleitungen, Kurzlinks,
-Sitemap, robots.txt, llms.txt, Markdown-Fassungen, schema.org und IndexNow (SEO und GEO). Composer: `klxm/routes`,
-verlangt PHP ^8.5 und `redaxo/core` ^6; schließt `yakamara/yrewrite` aus (`conflict`), schlägt `klxm/meta_extras` vor.
-Läuft ohne fluid; `klxm/fluid` und `klxm/fluid_plus` setzen routes voraus und bauen ihre Oberflächen darauf auf.
+**klxm/routes** ergänzt yrewrite 3 um GEO (llms.txt, Markdown, KI-Crawler), Kurzlinks, Weiterleitungen mit Platzhaltern und 410,
+404-Protokoll, IndexNow, Hinweise für Redakteure und eine Anmeldung für alle Domains. Verlangt `redaxo/core` ^6 und
+`yakamara/yrewrite` ^3. Kein eigener Rewriter: Adressen, Domains, SEO-Felder und Sitemap bleiben bei yrewrite. Läuft ohne fluid; die
+Oberfläche im Editor liegt in fluid_plus (`src/Routes/`).
 
 ## Aufbau
 
-- `src/` (Namespace `Klxm\Routes\`):
-  - `RoutesAddon` (Install, Backend-Seiten, Boot), `Router` (Ablauf einer Anfrage, Adressen erzeugen, Endpunkte
-    `sitemap.xml`, `robots.txt`, `llms.txt`), `Routes` (gespeicherte Pfade von Seiten und Einträgen, Neuaufbau).
-  - Websites: `Sites`, `Site`, `Domain`, `DomainRole`, `SiteSettings`, `SiteDefinition` + `#[AsRoutesSite]`.
-  - Quellen: `RouteSource`, `TableSource`, `ProfileSource`, `Sources`, `RouteEntry`, `RouteMatch`.
-  - Weiterleitungen und Kurzlinks: `Redirects`, `RedirectDefinition`, `Shortlinks`; Link-Schemata `LinkScheme`,
-    `LinkSchemes`, `LinkScheme/*` (`redaxo://`, `route://`, `media://`).
-  - SEO/GEO: `Seo/Head` (Seitenkopf), `Seo/StructuredData`, `Pages`/`PageSettings`, `Sitemap`, `Robots`,
-    `AiCrawlers`, `Llms`, `Markdown`, `IndexNow`, `Advice` (Hinweise für Redakteure), `Check` (Prüfung für Admins).
-  - Einstellungen des Projekts: `RoutingConfig`, `UrlFormat`, `SlugRules`, `Seo/HeadConfig`.
-- `src/Attribute/`: `#[AsRoutesSource]`, `#[AsRoutesRedirects]`, `#[AsRoutesLinkScheme]`, `#[AsRoutesEndpoint]`
-  und die Spalten-Attribute der Quellen (`FromTable`, `Where`, `Published`, `Join`, `Slug`, `Title`, `Description`,
-  `Image`, `Modified`, `Noindex`, `Canonical`, `Author`, `Mount`, `SubPath`). `#[AsRoutesSite]` liegt in `src/`.
-  Gefunden über die `ClassDiscovery` des Cores.
-- `src/ExtensionPoint/`: Extension Points als Klassen (`RoutesRebuilt`, `PageMetaResolved`, `SitemapEntries`,
-  `RobotsTxt`, `LlmsTxt`, `StructuredGraph`, `RedirectMatched`, `NotFound` …).
-- `src/Console/`: `routes:rebuild` (`--source=key`), `routes:check` (Exit-Code 1 bei Fehlern).
-- `src/Backend/SeoSidebar.php`, `pages/` (Prüfung, Websites & Domains, Weiterleitungen, Hilfe), `lang/`, `docs/`
-  (`entwickler.md`, `konzept.md`, `arbeitsliste.md` intern, `screenshots/`). Die Seite „Hilfe“ zeigt README und docs.
+- `src/` (Namespace `Klxm\Routes\`): `Website` (einzige Stelle mit Wissen über yrewrite-Domains und -Seiten), `Settings`,
+  `DomainSettings` (Formularfelder des Cores), `DomainDefinition` + `#[AsRoutesDomain]`, `Endpoints` (Ablauf einer Anfrage), `Llms`,
+  `Markdown`, `Robots`, `AiCrawlers`, `IndexNow`, `Redirects`, `Shortlinks`, `Advice`, `Sso`, `LinkSchemes`.
+- `src/ExtensionPoint/`, `src/Attribute/`, `pages/` (SEO & KI, Domains, Weiterleitungen, Hilfe), `lang/`, `docs/entwickler.md`.
 
 ## Regeln
 
 - **Code vor Datenbank:** Alles muss sich per Klasse oder in `Project::configure()` festlegen lassen, das Backend ist
   optional. Was im Code steht, gilt vor der Datenbank und ist in Oberflächen nur lesbar.
 - Anmeldung nur über Attribut-Klassen wie im Core (`#[AsModule]`); eigene Attribute tragen den AddOn-Namen
-  (`#[AsRoutesSite]`, `#[AsRoutesSource]` …). Neue Extension Points als Klasse in `src/ExtensionPoint/`.
+  (`#[AsRoutesDomain]`, `#[AsRoutesRedirects]` …). Neue Extension Points als Klasse in `src/ExtensionPoint/`.
 - Texte nur über `lang/de_de.lang` und `lang/en_gb.lang` (beide pflegen). Backend und Hinweise in der Sprache des
   Profils, Website-Texte in der Sprache der Seite. **Konsole, robots.txt, llms.txt und Markdown englisch.**
 - Code-Kommentare und Commit-Texte englisch (`fix: …`, `docs: …` oder ein kurzer Satz); `CHANGELOG.md`,
@@ -42,7 +27,7 @@ Läuft ohne fluid; `klxm/fluid` und `klxm/fluid_plus` setzen routes voraus und b
   Kurzlinks) als API anbieten, die Oberfläche baut fluid plus. Für Nutzer heißt es „Elemente“.
 - Optionale Pakete (meta_extras, YForm-Tabellen) nur mit `class_exists`-Guard ansprechen.
 - CSP: keine Inline-Skripte, keine `style`-Attribute im Frontend-HTML; jede Ausgabe mit `escape()`.
-- Adressen bleiben stabil: Geänderte Pfade erzeugen 301-Weiterleitungen ohne Ketten – nie stillschweigend ändern.
+- Nichts nachbauen, was yrewrite kann. Kommt eine Funktion dort an, fällt sie hier weg.
 - Testdateien des Cores (`tests/`, `.tools/fixtures` von redaxo/core) nie ändern.
 - Paketnamen nie umbenennen, veröffentlichte Tags nie verschieben; neue Version `1.0.0-beta.N`, Release auf GitHub
   mit Text aus `CHANGELOG.md`.
@@ -55,8 +40,7 @@ Läuft ohne fluid; `klxm/fluid` und `klxm/fluid_plus` setzen routes voraus und b
 
 - `php -l` auf geänderte PHP-Dateien; Stil: `composer install`, dann `vendor/bin/php-cs-fixer fix`
   (`.php-cs-fixer.dist.php`, Regeln von REDAXO 6).
-- In einer REDAXO-Installation mit routes: `bin/console routes:rebuild` und `bin/console routes:check` ohne neue
-  Fehler; betroffene Adressen, `sitemap.xml`, `robots.txt`, `llms.txt` und `/seite.md` im Browser ansehen.
+- In einer REDAXO-Installation mit yrewrite: `robots.txt`, `llms.txt`, `/seite.md`, eine Weiterleitung und die Backend-Seiten ansehen.
 - Tests: `tests/` (Namespace `Klxm\Routes\Tests\`) ist noch leer, eine `phpunit.dist.xml` fehlt. Kommen Tests dazu,
   dann nach dem Muster der anderen KLXM-AddOns: `REDAXO_BOOTSTRAP=/pfad/.tools/bootstrap.php vendor/bin/phpunit -c
   phpunit.dist.xml` (Integrationstests brauchen eine REDAXO-Installation).

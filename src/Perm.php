@@ -11,19 +11,16 @@ use Redaxo\Core\Translation\I18n;
  */
 final class Perm
 {
-    /** See the check and the 404 log */
+    /** See the advice */
     public const string BASE = 'routes[]';
-    /** Change the SEO settings of pages */
-    public const string SEO = 'routes[seo]';
     /** Manage redirects and shortlinks */
     public const string REDIRECTS = 'routes[redirects]';
-    /** Change websites, domains and their settings */
+    /** Change the settings of the domains */
     public const string SITES = 'routes[sites]';
 
     public static function register(): void
     {
         Permission::register(self::BASE, I18n::msg('routes_perm_base'));
-        Permission::register(self::SEO, I18n::msg('routes_perm_seo'), Permission::OPTIONS);
         Permission::register(self::REDIRECTS, I18n::msg('routes_perm_redirects'), Permission::OPTIONS);
         Permission::register(self::SITES, I18n::msg('routes_perm_sites'), Permission::OPTIONS);
     }

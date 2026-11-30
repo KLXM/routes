@@ -9,7 +9,7 @@ use Redaxo\Core\View\Component\Section;
 use Redaxo\Core\View\Html;
 
 $addon = RoutesAddon::instance();
-$files = ['README.de.md' => I18n::msg('routes_docs_overview'), 'docs/entwickler.md' => I18n::msg('routes_docs_developer'), 'docs/konzept.md' => I18n::msg('routes_docs_concept')];
+$files = ['README.de.md' => I18n::msg('routes_docs_overview'), 'docs/entwickler.md' => I18n::msg('routes_docs_developer')];
 if (!str_starts_with(I18n::getLocale(), 'de')) {
     $files = ['README.md' => I18n::msg('routes_docs_overview')] + array_slice($files, 1, null, true);
 }

@@ -41,13 +41,13 @@ use const PHP_URL_PATH;
 /**
  * Redirects (table rex_routes_redirect, classes with {@see AsRoutesRedirects}) and 404 log (rex_routes_404):
  *
- *  - Source: path without domain, optionally with ?query, optionally with * at the end (prefix); for one website or all.
- *    Target: link scheme (redaxo://ID, route://…, media://…), /path or https://…; „*“ in the target takes over the rest.
+ *  - Source: path without domain, optionally with ?query, optionally with * at the end (prefix); for one domain or all.
+ *    Target: link scheme (redaxo://ID, media://…), /path or https://…; „*“ in the target takes over the rest.
  *    Code 301, 302, 303, 307, 308 or 410 (gone).
  *  - Applies only if no page matches. Compared without trailing slash, ignoring ASCII case and percent-encoding.
- *  - Exact source before wildcard, longest prefix wins, the website's rules before those for all. The request's query
+ *  - Exact source before wildcard, longest prefix wins, the domain's rules before those for all. The request's query
  *    is kept (unless switched off). Chains are resolved when saving, loops rejected.
- *  - redaxo://ID follows renamed and moved pages automatically; changed paths create „alter Pfad → redaxo://ID“.
+ *  - redaxo://ID follows renamed and moved pages automatically. Old addresses of pages: yrewrite (setting of the domain).
  *  - 404 log: the last MAX_404 distinct paths with count – no IP, no referrer.
  *
  * @internal
@@ -154,7 +154,7 @@ final class Redirects
      *
      * @return array{rule: array<string, mixed>, code: int, location: string}|null
      */
-    public static function match(string $path, string $query = '', string $site = Site::MAIN): ?array
+    public static function match(string $path, string $query = '', string $site = ''): ?array
     {
         $path = self::normalize($path);
         if ('' === $path) {
@@ -186,8 +186,7 @@ final class Redirects
         if (410 === $code) {
             return ['rule' => $rule, 'code' => 410, 'location' => ''];
         }
-        $siteObj = Sites::get($site) ?? Sites::main();
-        $loc = self::targetUrl((string) $rule['target'], $rest, Sites::splitLanguage($base, $siteObj, Router::domain())[0]);
+        $loc = self::targetUrl((string) $rule['target'], $rest, self::language($base));
         if (null === $loc) {
             return null;
         }
@@ -208,23 +207,17 @@ final class Redirects
         return ['rule' => $rule, 'code' => $code, 'location' => $loc];
     }
 
-    /**
-     * Split internal targets: `redaxo://ID[@language][#anchor]` (page) and `route://source/ID[@language]` (entry of a source).
-     * Without a language, the language of the requested URL applies (rules of older versions stored none).
-     *
-     * @return array{type: 'page'|'entry', id: string, source: string, lang: ?int, anchor: string}|null
-     */
-    public static function parseTarget(string $target): ?array
+    /** Language of a requested address from its prefix, for targets without their own language */
+    private static function language(string $path): int
     {
-        $t = trim($target);
-        if (preg_match('~^redaxo://(\d+)(?:@(\d+))?(#[\w-]+)?$~', $t, $m)) {
-            return ['type' => 'page', 'id' => $m[1], 'source' => '', 'lang' => '' !== ($m[2] ?? '') ? (int) $m[2] : null, 'anchor' => $m[3] ?? ''];
-        }
-        if (preg_match('~^route://([^/]+)/([^@]+)(?:@(\d+))?$~', $t, $m)) {
-            return ['type' => 'entry', 'id' => $m[2], 'source' => $m[1], 'lang' => '' !== ($m[3] ?? '') ? (int) $m[3] : null, 'anchor' => ''];
+        $first = strtolower(explode('/', ltrim($path, '/'))[0]);
+        foreach (Language::getAll() as $l) {
+            if (strtolower($l->code) === $first) {
+                return $l->id;
+            }
         }
 
-        return null;
+        return Website::domain()->getStartClang();
     }
 
     /**
@@ -244,7 +237,7 @@ final class Redirects
      *
      * @return array{rule: array<string, mixed>, code: int, location: string}|null
      */
-    public static function explain(string $address, string $site = Site::MAIN): ?array
+    public static function explain(string $address, string $site = ''): ?array
     {
         $n = self::normalize($address);
         [$path, $query] = array_pad(explode('?', $n, 2), 2, '');
@@ -253,7 +246,7 @@ final class Redirects
     }
 
     /** Is there a rule for exactly this address (no wildcard)? */
-    public static function exists(string $source, string $site = Site::MAIN): bool
+    public static function exists(string $source, string $site = ''): bool
     {
         $hash = sha1(self::key(self::normalize($source)));
         foreach (self::codeRules() as $r) {
@@ -278,36 +271,6 @@ final class Redirects
     }
 
     /**
-     * Changed paths (Routes::rebuild): remove the new URL from exact rules (a real page takes precedence), old URL of
-     * online pages or entries → target (redaxo://ID@lang, route://source/ID@lang; an existing rule with the same source
-     * takes over the target – no chains). Also when a page moved to another website.
-     *
-     * @param list<array{target: string, lang: int, old: string, new: string, site?: string, oldSite?: string, online: bool}> $changes
-     */
-    public static function pathsChanged(array $changes): void
-    {
-        $sql = Sql::factory();
-        foreach ($changes as $c) {
-            $site = Sites::get($c['site'] ?? Site::MAIN) ?? Sites::main();
-            $oldSite = Sites::get($c['oldSite'] ?? $site->key) ?? $site;
-            $new = self::normalize(Sites::prefix($site, $c['lang'], Sites::primary($site, $c['lang'])) . '/' . $c['new']);
-            $sql->setQuery('DELETE FROM ' . self::TABLE . ' WHERE source_hash = ? AND wildcard = 0 AND site = ? AND origin = ?', [sha1(self::key($new)), $site->key, 'auto']);
-            if (!$c['online'] || ('' === $c['old'] && $oldSite->key === $site->key) || ($c['old'] === $c['new'] && $oldSite->key === $site->key)) {
-                continue;
-            }
-            $old = self::normalize(Sites::prefix($oldSite, $c['lang'], Sites::primary($oldSite, $c['lang'])) . '/' . $c['old']);
-            $target = $c['target'] . '@' . $c['lang'];   // with language, otherwise /en/old would lead to the page in the default language
-            $row = $sql->getArray('SELECT id FROM ' . self::TABLE . ' WHERE source_hash = ? AND wildcard = 0 AND site = ? LIMIT 1', [sha1(self::key($old)), $oldSite->key])[0] ?? null;
-            if ($row) {
-                $sql->setQuery('UPDATE ' . self::TABLE . ' SET target = ?, code = 301, active = 1, updated = NOW() WHERE id = ?', [$target, $row['id']]);
-                continue;
-            }
-            self::save(['source' => $old, 'target' => $target, 'code' => 301, 'site' => $oldSite->key,
-                'note' => mb_substr(I18n::rawMsg('routes_redirect_auto_note', $new), 0, 190), 'origin' => 'auto']);
-        }
-    }
-
-    /**
      * Create or update a rule (id > 0); returns the ID. A target that is itself the source of a rule takes over its
      * target (no chains); a rule leading to itself is rejected.
      *
@@ -320,7 +283,7 @@ final class Redirects
         if ('' === $source || '/' === $source && '' === (string) ($r['site'] ?? '')) {
             throw new InvalidArgumentException(I18n::msg('routes_error_source'));
         }
-        $code = in_array((int) ($r['code'] ?? 301), self::CODES, true) ? (int) $r['code'] : 301;
+        $code = in_array((int) ($r['code'] ?? 301), self::CODES, true) ? (int) ($r['code'] ?? 301) : 301;
         $site = (string) ($r['site'] ?? '');
         $target = 410 === $code ? '' : trim((string) $r['target']);
         if (410 !== $code && !LinkSchemes::valid($target)) {
@@ -328,7 +291,7 @@ final class Redirects
         }
         if (str_starts_with($target, '/') && !str_contains($target, '*')) {
             $hop = Sql::factory()->getArray('SELECT target, code FROM ' . self::TABLE . ' WHERE source_hash = ? AND wildcard = 0 AND active = 1 AND site IN (?, \'\') AND id <> ? LIMIT 1',
-                [sha1(self::key(self::normalize($target))), '' !== $site ? $site : Site::MAIN, $id])[0] ?? null;
+                [sha1(self::key(self::normalize($target))), $site, $id])[0] ?? null;
             if (null !== $hop && 410 !== (int) $hop['code']) {
                 $target = (string) $hop['target'];   // one hop instead of a chain
             }
@@ -422,7 +385,7 @@ final class Redirects
             try {
                 foreach (new $class()->rules() as $rule) {
                     $source = self::normalize((string) ($rule['source'] ?? ''));
-                    $code = in_array((int) ($rule['code'] ?? 301), self::CODES, true) ? (int) $rule['code'] : 301;
+                    $code = in_array((int) ($rule['code'] ?? 301), self::CODES, true) ? (int) ($rule['code'] ?? 301) : 301;
                     if ('' === $source || (410 !== $code && !LinkSchemes::valid((string) ($rule['target'] ?? '')))) {
                         continue;
                     }
@@ -439,7 +402,7 @@ final class Redirects
     }
 
     /** Remember a 404 (without IP); limited to MAX_404 distinct paths */
-    public static function log404(string $path, string $site = Site::MAIN): void
+    public static function log404(string $path, string $site = ''): void
     {
         if (preg_match(self::NO_LOG, $path)) {
             return;

@@ -9,6 +9,8 @@ use Klxm\Routes\ExtensionPoint\ShortlinkDeleted;
 use Klxm\Routes\ExtensionPoint\ShortlinkPath;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\ExtensionPoint\Extension;
+use Redaxo\Core\Language\Language;
+use Yakamara\YRewrite\YRewrite;
 
 use function strlen;
 
@@ -37,10 +39,10 @@ final class Shortlinks
      * @param string $path wished address ("Sommerfest 2027" → /sommerfest-2027); empty = a free random code
      * @throws InvalidArgumentException if the address is taken by a page or another rule
      */
-    public static function create(string $path, string $target, ?DateTimeImmutable $expires = null, string $note = '', string $site = Site::MAIN): Shortlink
+    public static function create(string $path, string $target, ?DateTimeImmutable $expires = null, string $note = '', string $site = ''): Shortlink
     {
         $generated = '' === trim($path, " /\t");
-        $path = $generated ? self::freeCode($site) : '/' . Routes::slugifyPath($path);
+        $path = $generated ? self::freeCode($site) : '/' . self::slug($path);
         $path = Redirects::normalize((string) Extension::dispatch(new ShortlinkPath($path, $target, $generated)));
         if ('/' === $path || !self::isFree($path, $site)) {
             throw new InvalidArgumentException($path);
@@ -73,17 +75,26 @@ final class Shortlinks
         Extension::dispatch(new ShortlinkDeleted(Shortlink::fromRow($row)));
     }
 
-    /** Neither a page, an entry nor an existing rule */
-    public static function isFree(string $path, string $site = Site::MAIN): bool
+    /** Neither a page nor an existing rule */
+    public static function isFree(string $path, string $site = ''): bool
     {
-        $s = Sites::get($site) ?? Sites::main();
-        [$lang, $rest] = Sites::splitLanguage($path, $s, Sites::primary($s));
-        $rest = Router::config()->format->strip($rest);
-        if ('' === $rest || null !== Routes::find($rest, $lang, $s->key) || null !== Routes::findEntry($rest, $lang, $s->key) || Router::isEndpoint($path)) {
+        if ('' === trim($path, '/')) {
             return false;
         }
+        foreach ('' === $site ? Website::domains() : array_filter([YRewrite::getDomainByName($site)]) as $domain) {
+            if (null !== Website::find($path, $domain) || Redirects::exists($path, $domain->getName())) {
+                return false;
+            }
+        }
 
-        return !Redirects::exists($path, $s->key);
+        return true;
+    }
+
+    private static function slug(string $path): string
+    {
+        $parts = array_map(static fn (string $p): string => trim(YRewrite::getScheme()->normalize($p, Language::getStartId()), '-'), explode('/', $path));
+
+        return implode('/', array_filter($parts, static fn (string $p): bool => '' !== $p));
     }
 
     private static function freeCode(string $site): string

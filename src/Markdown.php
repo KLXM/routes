@@ -29,6 +29,7 @@ use function rtrim;
 use function str_contains;
 use function str_repeat;
 use function str_replace;
+use function str_starts_with;
 use function strtolower;
 use function trim;
 
@@ -48,10 +49,10 @@ final class Markdown
     /** Is the Markdown version requested? */
     public static function requested(): bool
     {
-        if (Router::markdown()) {
+        if (Endpoints::$markdown) {
             return true;
         }
-        if (!Core::hasRequest() || !Router::site()->settings->markdown) {
+        if (!Core::hasRequest() || !Settings::of(Website::domain())->markdown) {
             return false;
         }
         $accept = (string) Core::getRequest()->headers->get('Accept', '');
@@ -63,16 +64,16 @@ final class Markdown
     #[AsExtension('OUTPUT_FILTER', ExtensionLevel::Late)]
     public static function output(ExtensionPoint $ep): ?string
     {
-        if (!Core::isFrontend() || !self::requested() || null === Router::current() || BackendLogin::hasSession()) {
+        if (!Core::isFrontend() || !self::requested() || str_starts_with(Response::getStatus(), '404') || BackendLogin::hasSession()) {
             return null;
         }
         $article = Article::getCurrent();
         $md = self::fromHtml((string) $ep->subject);
-        $title = Seo\Head::meta($article)->title ?? $article?->name ?? '';
+        $title = $article->name ?? '';
         if ('' !== $title && !preg_match('~^# ~m', $md)) {
             $md = '# ' . $title . "\n\n" . $md;
         }
-        $url = Seo\Head::meta($article)->url;
+        $url = null !== $article ? Website::canonical($article->id, $article->languageId) : null;
         Response::sendContentType('text/markdown; charset=utf-8');
         Response::setHeader('X-Robots-Tag', 'noindex');
         Response::setHeader('Vary', 'Accept');
@@ -234,6 +235,6 @@ final class Markdown
     {
         $url = html_entity_decode(trim($url), ENT_QUOTES);
 
-        return str_starts_with($url, '/') && !str_starts_with($url, '//') ? Router::absolute($url) : $url;
+        return str_starts_with($url, '/') && !str_starts_with($url, '//') ? Website::absolute($url) : $url;
     }
 }

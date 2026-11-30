@@ -9,7 +9,16 @@ use Redaxo\Core\Content\Article;
 use Redaxo\Core\Content\ArticleContent;
 use Redaxo\Core\Translation\I18n;
 use Throwable;
+use Yakamara\YRewrite\Domain;
+use Yakamara\YRewrite\YRewrite;
 
+use function str_starts_with;
+use function str_replace;
+use function array_values;
+use function array_unique;
+use function array_slice;
+use function array_filter;
+use function array_column;
 use function count;
 use function in_array;
 use function libxml_use_internal_errors;
@@ -38,6 +47,10 @@ use const PREG_SPLIT_NO_EMPTY;
  */
 final class Advice
 {
+    public const int TITLE_MAX = 65;
+    public const int DESCRIPTION_MIN = 70;
+    public const int DESCRIPTION_MAX = 160;
+
     /** Minimum of words for substance (AI answers quote pages that explain something) */
     public const int WORDS = 300;
 
@@ -57,29 +70,28 @@ final class Advice
         $add = static function (string $level, string $topic, string $text) use (&$hints): void {
             $hints[] = ['level' => $level, 'topic' => $topic, 'text' => $text];
         };
-        $s = Pages::get($article->id, $article->languageId);
-        $site = Sites::get(Routes::site($article->id, $article->languageId) ?? Site::MAIN) ?? Sites::main();
+        $domain = YRewrite::getDomainByArticleId($article->id, $article->languageId);
         $penalty = 0;
 
         if (!$article->isOnline()) {
             $add('tip', I18n::rawMsg('routes_topic_visibility'), I18n::rawMsg('routes_advice_offline'));
         }
-        if ($s->noindex) {
+        if (Website::noindex($article)) {
             $add('tip', I18n::rawMsg('routes_topic_visibility'), I18n::rawMsg('routes_advice_noindex'));
         }
-        if ('' !== $s->redirect) {
+        if (str_starts_with((string) $article->getValue('yrewrite_url_type'), 'REDIRECTION')) {
             $add('ok', I18n::rawMsg('routes_topic_visibility'), I18n::rawMsg('routes_advice_redirect'));
 
             return ['score' => 100, 'hints' => $hints];
         }
 
         // title
-        $title = Seo\Head::title($article);
+        $title = Website::title($article);
         $len = mb_strlen($title);
-        if ($len > Check::TITLE_MAX) {
-            $add('todo', I18n::rawMsg('routes_topic_title'), I18n::rawMsg('routes_advice_title_long', $len, Check::TITLE_MAX));
+        if ($len > self::TITLE_MAX) {
+            $add('todo', I18n::rawMsg('routes_topic_title'), I18n::rawMsg('routes_advice_title_long', $len, self::TITLE_MAX));
             $penalty += 10;
-        } elseif ($len < 15 && $article->id !== Router::home($site)) {
+        } elseif ($len < 15 && $article->id !== $domain->getStartId()) {
             $add('tip', I18n::rawMsg('routes_topic_title'), I18n::rawMsg('routes_advice_title_short'));
             $penalty += 5;
         } else {
@@ -91,14 +103,14 @@ final class Advice
         }
 
         // description
-        $desc = trim($s->description);
+        $desc = trim(Website::description($article));
         if ('' === $desc) {
             $add('todo', I18n::rawMsg('routes_topic_description'), I18n::rawMsg('routes_advice_description_missing'));
             $penalty += 20;
-        } elseif (mb_strlen($desc) < Check::DESCRIPTION_MIN) {
+        } elseif (mb_strlen($desc) < self::DESCRIPTION_MIN) {
             $add('tip', I18n::rawMsg('routes_topic_description'), I18n::rawMsg('routes_advice_description_short', mb_strlen($desc)));
             $penalty += 5;
-        } elseif (mb_strlen($desc) > Check::DESCRIPTION_MAX) {
+        } elseif (mb_strlen($desc) > self::DESCRIPTION_MAX) {
             $add('tip', I18n::rawMsg('routes_topic_description'), I18n::rawMsg('routes_advice_description_long', mb_strlen($desc)));
             $penalty += 3;
         } else {
@@ -110,7 +122,7 @@ final class Advice
         }
 
         // image for sharing
-        if ('' === $s->image) {
+        if ('' === trim((string) $article->getValue('yrewrite_image'))) {
             $add('tip', I18n::rawMsg('routes_topic_image'), I18n::rawMsg('routes_advice_image_missing'));
             $penalty += 5;
         }
@@ -158,11 +170,8 @@ final class Advice
         }
 
         // GEO of the website (only if it matters for this page)
-        if (AiCrawlers::All === $site->settings->ai) {
+        if (AiCrawlers::All === Settings::of($domain)->crawlers()) {
             $add('tip', I18n::rawMsg('routes_topic_ai'), I18n::rawMsg('routes_advice_ai_blocked'));
-        }
-        if (!$s->sitemap) {
-            $add('tip', I18n::rawMsg('routes_topic_visibility'), I18n::rawMsg('routes_advice_no_sitemap'));
         }
 
         $order = ['todo' => 0, 'tip' => 1, 'ok' => 2];
@@ -179,31 +188,17 @@ final class Advice
      * @param int|null $languageId only this language (null = all)
      * @return list<array{id: int, language: int, name: string, url: string, score: int, todo: int, tips: int, first: string, open: list<string>, tipTopics: list<string>}>
      */
-    public static function site(?Site $site = null, ?int $languageId = null, int $limit = 1000): array
+    public static function site(?Domain $domain = null, ?int $languageId = null, int $limit = 1000): array
     {
-        $site ??= Router::site();
-        Pages::preload();
         $out = [];
-        $n = 0;
-        foreach (Routes::all() as $id => $byLang) {
-            foreach ($byLang as $lang => $r) {
-                if ($r['site'] !== $site->key || (null !== $languageId && $lang !== $languageId) || $id === Article::getNotfoundArticleId() || ++$n > $limit) {
-                    continue;
-                }
-                $a = Article::get($id, $lang);
-                if (!$a || !$a->isOnline() || Pages::get($id, $lang)->noindex) {
-                    continue;
-                }
-                $p = self::page($a, false);
-                $todo = count(array_filter($p['hints'], static fn (array $h): bool => 'todo' === $h['level']));
-                $tips = count(array_filter($p['hints'], static fn (array $h): bool => 'tip' === $h['level']));
-                if ($todo + $tips > 0) {
-                    $first = array_values(array_filter($p['hints'], static fn (array $h): bool => 'ok' !== $h['level']))[0] ?? null;
-                    $out[] = ['id' => $id, 'language' => $lang, 'name' => $a->name, 'url' => Router::url($id, $lang), 'score' => $p['score'],
-                        'todo' => $todo, 'tips' => $tips, 'first' => null !== $first ? $first['topic'] . ': ' . $first['text'] : '',
-                        'open' => array_values(array_unique(array_column(array_filter($p['hints'], static fn (array $h): bool => 'todo' === $h['level']), 'topic'))),
-                        'tipTopics' => array_values(array_unique(array_column(array_filter($p['hints'], static fn (array $h): bool => 'tip' === $h['level']), 'topic')))];
-                }
+        foreach (array_slice(Website::pages($domain ?? Website::domain(), $languageId), 0, $limit) as $a) {
+            $p = self::page($a, false);
+            $of = static fn (string $level): array => array_values(array_filter($p['hints'], static fn (array $h): bool => $level === $h['level']));
+            $open = [...$of('todo'), ...$of('tip')];
+            if ([] !== $open) {
+                $out[] = ['id' => $a->id, 'language' => $a->languageId, 'name' => $a->name, 'url' => str_replace('&amp;', '&', $a->getUrl()), 'score' => $p['score'],
+                    'todo' => count($of('todo')), 'tips' => count($of('tip')), 'first' => $open[0]['topic'] . ': ' . $open[0]['text'],
+                    'open' => array_values(array_unique(array_column($of('todo'), 'topic'))), 'tipTopics' => array_values(array_unique(array_column($of('tip'), 'topic')))];
             }
         }
         usort($out, static fn (array $a, array $b): int => [$a['score'], -$a['todo']] <=> [$b['score'], -$b['todo']]);
@@ -259,7 +254,7 @@ final class Advice
                 ++$vague;
             }
             $href = $a->getAttribute('href');
-            if (str_starts_with($href, '/') || str_starts_with($href, 'redaxo://') || (preg_match('~^https?://~i', $href) && str_contains($href, (string) (Router::domain()->host ?? '')) && null !== Router::domain())) {
+            if (str_starts_with($href, '/') || str_starts_with($href, 'redaxo://') || (preg_match('~^https?://~i', $href) && '' !== Website::host() && str_contains($href, Website::host()))) {
                 ++$internal;
             }
         }
@@ -284,18 +279,13 @@ final class Advice
     /** Does another online page of the same website and language have the same title/description? */
     private static function duplicate(Article $article, string $field, string $value): bool
     {
-        $key = Routes::site($article->id, $article->languageId) . '|' . $article->languageId;
+        $domain = YRewrite::getDomainByArticleId($article->id, $article->languageId);
+        $key = $domain->getName() . '|' . $article->languageId;
         if (!isset(self::$index[$key])) {
             self::$index[$key] = ['title' => [], 'description' => []];
-            Pages::preload();
-            foreach (Routes::all() as $id => $byLang) {
-                $r = $byLang[$article->languageId] ?? null;
-                $other = null !== $r && $r['site'] . '|' . $article->languageId === $key ? Article::get($id, $article->languageId) : null;
-                if (!$other || !$other->isOnline() || Pages::hidden($id, $article->languageId)) {
-                    continue;
-                }
-                $t = mb_strtolower(trim(Seo\Head::title($other)));
-                $d = mb_strtolower(trim(Pages::get($id, $article->languageId)->description));
+            foreach (Website::pages($domain, $article->languageId) as $other) {
+                $t = mb_strtolower(trim(Website::title($other)));
+                $d = mb_strtolower(trim(Website::description($other)));
                 self::$index[$key]['title'][$t] = (self::$index[$key]['title'][$t] ?? 0) + 1;
                 if ('' !== $d) {
                     self::$index[$key]['description'][$d] = (self::$index[$key]['description'][$d] ?? 0) + 1;

@@ -2,7 +2,6 @@
 
 namespace Klxm\Routes;
 
-use Klxm\Routes\Attribute\AsRoutesEndpoint;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\ExtensionPoint\AsExtension;
@@ -17,6 +16,8 @@ use Redaxo\Core\Security\Login;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Security\UserSession;
 
+use function array_values;
+use function count;
 use function array_diff_key;
 use function array_flip;
 use function array_map;
@@ -46,7 +47,7 @@ use const PHP_URL_HOST;
  *  - Top-level redirects only: no iframes, no third-party cookies (works in Safari and with blocked cookies)
  *  - Tickets: 256 bits of randomness, stored only as SHA-256 hash, valid for TTL seconds and only once, bound to user
  *    and target domain; the next target lies on the server (no open redirect)
- *  - Only domains of this installation (primary and variant), only https (local hosts also with http)
+ *  - Only domains of yrewrite with the setting „one login“, only https (local hosts also with http)
  *  - Session ID regenerated when redeeming (session fixation), inactive users are not logged in, impersonation is
  *    never shared
  *
@@ -67,49 +68,51 @@ final class Sso
 
     public static function enabled(): bool
     {
-        return Router::config()->enabled && Router::config()->sso && [] !== self::hosts();
+        return count(self::hosts()) > 1;
     }
 
     /**
-     * Participating hosts: primary and variant domains (no aliases) => base address.
+     * Participating hosts (setting of the domain in routes) => base address.
      *
      * @return array<string, string>
      */
     public static function hosts(): array
     {
         $out = [];
-        foreach (Sites::domains() as $d) {
-            if (DomainRole::Alias !== $d->role) {
-                $out[$d->host] = ($d->https || !Sites::isLocal($d->host) ? 'https' : self::scheme()) . '://' . $d->host . Router::base() . '/';
+        foreach (Website::domains() as $name => $d) {
+            if ('default' === $name || !Settings::of($d)->sso) {
+                continue;
             }
+            $host = strtolower($d->getHost());
+            $out[$host] = (Website::isLocal($host) ? self::scheme() : 'https') . '://' . $host . rtrim($d->getPath(), '/') . '/';
         }
 
         return $out;
     }
 
     /**
-     * Domains for a domain switch: website, language, address of the website and of the backend, logged in there,
-     * current domain, switch address (logs in on demand and opens the same path there).
+     * Domains for a domain switch: languages, address of the website and of the backend, logged in there, current
+     * domain, switch address (logs in on demand and opens the same path there).
      *
-     * @return list<array{host: string, site: string, siteName: string, languages: list<int>, role: string, url: string, backend: string, switch: string, loggedIn: bool, current: bool}>
+     * @return list<array{host: string, name: string, languages: list<int>, url: string, backend: string, switch: string, loggedIn: bool, current: bool}>
      */
     public static function domains(?User $user = null): array
     {
         $user ??= Core::getUser() ?? BackendLogin::createUser();
         $current = self::currentHost();
         $live = null !== $user && '' !== ($sid = (string) session_id()) && null !== ($group = self::groupOf($sid)) ? array_flip(self::liveHosts($group)) : [];
+        $hosts = self::hosts();
         $out = [];
-        foreach (Sites::domains() as $d) {
-            if (DomainRole::Alias === $d->role) {
+        foreach (Website::domains() as $d) {
+            $host = strtolower($d->getHost());
+            if (!isset($hosts[$host])) {
                 continue;
             }
-            $site = Sites::get($d->site) ?? Sites::main();
-            $base = self::hosts()[$d->host] ?? '';
             $out[] = [
-                'host' => $d->host, 'site' => $site->key, 'siteName' => '' !== $site->name ? $site->name : $site->key, 'languages' => $d->languages,
-                'role' => $d->role->value, 'url' => $base, 'backend' => $base . Core::getProject()->backendDirectory . '/',
-                'switch' => null !== $user && $d->host !== $current ? self::switchUrl($d->host) : $base,
-                'loggedIn' => $d->host === $current ? null !== $user : isset($live[$d->host]), 'current' => $d->host === $current,
+                'host' => $host, 'name' => $host, 'languages' => array_values($d->getClangs()), 'url' => $hosts[$host],
+                'backend' => $hosts[$host] . Core::getProject()->backendDirectory . '/',
+                'switch' => null !== $user && $host !== $current ? self::switchUrl($host) : $hosts[$host],
+                'loggedIn' => $host === $current ? null !== $user : isset($live[$host]), 'current' => $host === $current,
             ];
         }
 
@@ -119,7 +122,7 @@ final class Sso
     /** Address that logs in on another domain and opens a path there (for logged-in users, with CSRF token) */
     public static function switchUrl(string $host, string $path = '/'): string
     {
-        return Router::base() . self::SWITCH_PATH . '?' . http_build_query(['to' => $host, 'path' => $path] + CsrfToken::factory('routes_sso')->getUrlParams());
+        return Website::base() . self::SWITCH_PATH . '?' . http_build_query(['to' => $host, 'path' => $path] + CsrfToken::factory('routes_sso')->getUrlParams());
     }
 
     // ------------------------------------------------------------------ Backend: chain over all domains
@@ -195,17 +198,24 @@ final class Sso
 
     // ------------------------------------------------------------------ Frontend: redeem and switch
 
-    /** @internal Redeem a ticket (?routes_sso=…), log in and go on to the next target */
-    #[AsExtension('PACKAGES_INCLUDED', ExtensionLevel::Early)]
-    public static function redeem(): void
+    /** @internal {@see Endpoints} */
+    public static function handle(string $path): void
     {
-        if (!Core::isFrontend() || !Core::hasRequest() || '' === ($token = Request::get(self::PARAM, 'string', ''))) {
-            return;
+        if (self::SWITCH_PATH === $path) {
+            self::switchTo();
         }
+        if ('' !== ($token = Request::get(self::PARAM, 'string', ''))) {
+            self::redeem($token);
+        }
+    }
+
+    /** Redeem a ticket (?routes_sso=…), log in and go on to the next target */
+    private static function redeem(string $token): void
+    {
         Response::setHeader('Cache-Control', 'no-store');
         Response::setHeader('Referrer-Policy', 'no-referrer');
         $host = self::currentHost();
-        $fallback = (self::hosts()[$host] ?? Router::absolute('/'));
+        $fallback = (self::hosts()[$host] ?? Website::absolute('/'));
         $data = self::redeemTicket($token, $host);
         if (null === $data) {
             Response::sendRedirect($fallback);
@@ -216,20 +226,19 @@ final class Sso
         Response::sendRedirect(self::allowed($data['next_url']) ? $data['next_url'] : $fallback);
     }
 
-    /** @internal Switch to another domain: ticket for it, then the path there */
-    #[AsRoutesEndpoint(self::SWITCH_PATH, early: true)]
-    public static function switchTo(): void
+    /** Switch to another domain: ticket for it, then the path there */
+    private static function switchTo(): void
     {
         $user = BackendLogin::createUser();
-        $to = Sites::host(Request::get('to', 'string', ''));
+        $to = strtolower(Request::get('to', 'string', ''));
         $base = self::hosts()[$to] ?? null;
         $path = '/' . ltrim(Request::get('path', 'string', '/'), '/');
         if (null === $user || null === $base || !self::enabled() || !CsrfToken::factory('routes_sso')->isValid() || str_starts_with($path, '//')) {
-            Response::sendRedirect(null !== $base ? $base : Router::absolute('/'));
+            Response::sendRedirect(null !== $base ? $base : Website::absolute('/'));
         }
         $sid = (string) session_id();
         $group = ('' !== $sid ? self::groupOf($sid) : null) ?? self::newGroup($sid, $user->id, self::currentHost());
-        $target = rtrim($base, '/') . (str_starts_with($path, Router::base() . '/') ? substr($path, strlen(Router::base())) : $path);
+        $target = rtrim($base, '/') . (str_starts_with($path, Website::base() . '/') ? substr($path, strlen(Website::base())) : $path);
         Response::setHeader('Cache-Control', 'no-store');
         Response::sendRedirect($base . '?' . self::PARAM . '=' . self::ticket($user->id, $to, $target, $group));
     }
@@ -341,12 +350,12 @@ final class Sso
     /** https – or a local host (development) */
     private static function secure(string $host): bool
     {
-        return Request::isHttps() || Sites::isLocal($host);
+        return Request::isHttps() || Website::isLocal($host);
     }
 
     private static function currentHost(): string
     {
-        return Core::hasRequest() ? Sites::host(Core::getRequest()->getHost()) : '';
+        return Website::host();
     }
 
     private static function scheme(): string

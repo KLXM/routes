@@ -56,7 +56,7 @@ final class LinkSchemes
             return str_replace('*', $rest, $t);
         }
         if (str_starts_with($t, '/') && !str_starts_with($t, '//')) {
-            return Router::base() . str_replace('*', $rest, $t);
+            return Website::base() . str_replace('*', $rest, $t);
         }
 
         return null;

@@ -2,8 +2,7 @@
 
 use Klxm\Routes\Backend\LinkInput;
 use Klxm\Routes\Redirects;
-use Klxm\Routes\Site;
-use Klxm\Routes\Sites;
+use Klxm\Routes\Website;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Filesystem\Url;
 use Redaxo\Core\Http\Request;
@@ -46,7 +45,7 @@ if ('' !== $func) {
                     echo Message::info(I18n::msg('routes_import_done', $r['saved']) . ([] !== $r['errors'] ? '<br>' . implode('<br>', array_map('Redaxo\Core\View\escape', $r['errors'])) : ''));
                     break;
                 case 'test':
-                    $hit = Redirects::explain(Request::post('address', 'string', ''), Request::post('site', 'string', '') ?: Site::MAIN);
+                    $hit = Redirects::explain(Request::post('address', 'string', ''), Request::post('site', 'string', ''));
                     $test = null === $hit ? I18n::msg('routes_test_none') : I18n::msg('routes_test_hit', (string) $hit['rule']['source'], 410 === $hit['code'] ? I18n::msg('routes_gone') : $hit['location'], $hit['code']);
                     echo Message::info(escape($test));
                     break;
@@ -57,8 +56,8 @@ if ('' !== $func) {
     }
 }
 $sites = '<option value="">' . I18n::msg('routes_all_sites') . '</option>';
-foreach (Sites::all() as $s) {
-    $sites .= '<option value="' . escape($s->key) . '">' . escape('' !== $s->name ? $s->name : $s->key) . '</option>';
+foreach (Website::domains() as $name => $_) {
+    $sites .= '<option value="' . escape((string) $name) . '">' . escape((string) $name) . '</option>';
 }
 $post = static fn (string $func, string $inner, string $attrs = ''): string => '<form method="post" action="' . Url::currentBackendPage() . '"' . $attrs . '>' . $csrf->getHiddenField() . '<input type="hidden" name="func" value="' . $func . '">' . $inner . '</form>';
 

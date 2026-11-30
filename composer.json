@@ -1,9 +1,9 @@
 {
     "name": "klxm/routes",
-    "description": "Clean URLs, multiple websites and domains, SEO and GEO for REDAXO 6: stable addresses, redirects, sitemap, robots.txt, llms.txt, Markdown versions, schema.org, IndexNow, records with conditions and login across all domains",
+    "description": "Extends yrewrite for REDAXO 6: GEO (llms.txt, Markdown versions, AI crawlers), shortlinks, redirects with wildcards and 410, 404 log, IndexNow, advice for editors and one login for all domains",
     "type": "redaxo-addon",
     "license": "MIT",
-    "keywords": ["redaxo", "redaxo-addon", "redaxo6", "seo", "geo", "rewrite", "urls", "multidomain", "sitemap", "llms-txt"],
+    "keywords": ["redaxo", "redaxo-addon", "redaxo6", "yrewrite", "seo", "geo", "redirects", "shortlinks", "llms-txt"],
     "homepage": "https://klxm.de",
     "authors": [
         {"name": "Thomas Skerbis", "homepage": "https://github.com/skerbis", "role": "Lead"},
@@ -15,17 +15,15 @@
     },
     "require": {
         "php": "^8.5",
-        "redaxo/core": "^6.0@dev"
+        "redaxo/core": "^6.0@dev",
+        "yakamara/yrewrite": "^3.0@dev"
     },
     "conflict": {
-        "yakamara/yrewrite": "*"
+        "klxm/fluid": "<1.0.0-beta.50",
+        "klxm/fluid_plus": "<1.0.0-beta.32"
     },
     "require-dev": {
         "redaxo/php-cs-fixer-config": "^3.1"
-    },
-    "suggest": {
-        "klxm/meta_extras": "Alt texts of images in Open Graph",
-        "klxm/nav": "Navigation that starts at the current website and leaves out the others"
     },
     "autoload": {
         "psr-4": {
