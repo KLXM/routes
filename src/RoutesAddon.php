@@ -27,11 +27,10 @@ final class RoutesAddon extends Addon
         Schema::install();
     }
 
-    /** The tables of the former rewriter (Schema::LEGACY) stay owned, so `migrate:cleanup` keeps them as long as routes is installed */
     #[Override]
     public function getOwnedSchema(): OwnedSchema
     {
-        return new OwnedSchema(tables: [...Schema::TABLES, ...Schema::LEGACY]);
+        return new OwnedSchema(tables: Schema::TABLES);
     }
 
     #[Override]

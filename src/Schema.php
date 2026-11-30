@@ -4,7 +4,6 @@ namespace Klxm\Routes;
 
 use Redaxo\Core\Database\Column;
 use Redaxo\Core\Database\Index;
-use Redaxo\Core\Database\Sql;
 use Redaxo\Core\Database\Table;
 
 /**
@@ -12,9 +11,6 @@ use Redaxo\Core\Database\Table;
  */
 final class Schema
 {
-    /** Tables of the rewriter until 1.0.0-beta.12 – kept, read by `fluid:import:routes` */
-    public const array LEGACY = ['rex_routes_site', 'rex_routes_domain', 'rex_routes_path', 'rex_routes_entry', 'rex_routes_page', 'rex_routes_profile'];
-
     public const array TABLES = [Redirects::TABLE, Redirects::TABLE_404, IndexNow::TABLE, Sso::TOKEN_TABLE, Sso::SESSION_TABLE];
 
     public static function install(): void
@@ -77,7 +73,5 @@ final class Schema
             ->setPrimaryKey(['session_id'])
             ->ensureIndex(new Index('group_key', ['group_key']))
             ->ensure();
-        // rules of the former main website apply to all domains
-        Sql::factory()->setQuery("UPDATE " . Redirects::TABLE . " SET site = '' WHERE site = 'main'");
     }
 }

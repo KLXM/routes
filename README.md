@@ -71,9 +71,3 @@ final class Relaunch extends RedirectDefinition
 
 Redirects only apply if yrewrite finds no page and no forward of its own. Further targets (`shop://…`) are registered by a
 class with `#[AsRoutesLinkScheme]`. More in [docs/entwickler.md](docs/entwickler.md) (German).
-
-## Coming from the earlier version (up to 1.0.0-beta.12)
-
-Up to beta.12 routes was a rewriter of its own. That is gone: addresses, websites, SEO fields and record sources are now
-yrewrite’s task (or that of a rewriter for records). `php bin/console routes:import:yrewrite` takes the domain, SEO values and
-old addresses over to yrewrite (with fluid rather `fluid:import:routes`, it also knows records). Redirects and shortlinks stay in routes. The old tables are not deleted.

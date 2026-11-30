@@ -71,9 +71,3 @@ final class Relaunch extends RedirectDefinition
 
 Weiterleitungen gelten nur, wenn yrewrite keine Seite und keine eigene Weiterleitung findet. Weitere Ziele (`shop://…`) meldet
 eine Klasse mit `#[AsRoutesLinkScheme]` an. Mehr in [docs/entwickler.md](docs/entwickler.md).
-
-## Umstieg von der früheren Fassung (bis 1.0.0-beta.12)
-
-Bis beta.12 war routes ein eigener Rewriter. Das ist entfallen: Adressen, Websites, SEO-Felder und Datensatz-Quellen macht
-jetzt yrewrite (bzw. ein Rewriter für Datensätze). `php bin/console routes:import:yrewrite` überträgt Domain, SEO-Angaben und alte
-Adressen nach yrewrite (mit fluid besser `fluid:import:routes`, es kennt auch Datensätze). Weiterleitungen und Kurzlinks bleiben in routes. Die alten Tabellen werden nicht gelöscht.
