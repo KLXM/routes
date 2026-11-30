@@ -92,10 +92,11 @@ final class RoutesAddon extends Addon
                 return $site->single || null === Category::get($site->root) ? [] : $site->root;
             });
             Extension::register(NavCategoryCheck::class, static function (NavCategoryCheck $ep): bool {
-                static $foreign = null;
-                $foreign ??= Sites::foreignRoots(Router::site());
+                static $foreign = [];
+                $site = Router::site();
+                $foreign[$site->key] ??= Sites::foreignRoots($site);
 
-                return $ep->subject && !in_array($ep->category->id, $foreign, true);
+                return $ep->subject && !in_array($ep->category->id, $foreign[$site->key], true);
             });
         }
         // IndexNow: /{key}.txt

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.12 – 2026-11-30
+
+- Navigation mit nav: Die Seitenbäume der anderen Websites werden je Website gemerkt, nicht einmal je Aufruf – falls ein Aufruf Navigationen für mehrere Websites baut.
+
 ## 1.0.0-beta.11 – 2026-11-30
 
 - **Navigation je Website mit [nav](https://github.com/KLXM/nav):** Ist klxm/nav installiert, beginnt `new Nav()` beim Seitenbaum der aktuellen Website, und die Seitenbäume der anderen Websites fehlen im Menü – ohne eigenen Code. Eine einzelne Seite (Landingpage) hat keine Navigation. Bisher musste das Template das selbst erledigen (in fluid plus geschah es dort).
