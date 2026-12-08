@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.14 – 2026-12-08
+
+- Hilfeseite: Titel nicht mehr doppelt escapt (Anpassung an REDAXO-Core #6854). Screenshots aus der README werden im Backend ausgelassen, statt als fehlende Bilder zu erscheinen.
+
 ## 1.0.0-beta.13 – 2026-11-30
 
 - **routes ergänzt jetzt yrewrite** und ist kein eigener Rewriter mehr (verlangt `yakamara/yrewrite` ^3). Es bleiben: llms.txt, Markdown-Fassungen, KI-Crawler, Linkvorschau, Weiterleitungen mit Platzhaltern und 410, 404-Protokoll, Kurzlinks, IndexNow, „SEO & KI“ und eine Anmeldung für alle Domains.
