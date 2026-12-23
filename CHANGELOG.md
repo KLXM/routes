@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.16 – unveröffentlicht
+
+- An den REDAXO-Core angepasst (#6906, typisierte Extension Points für Start, Ausgabe und Sitzung): Markdown-Ausgabe, Endpunkte und Anmeldung über mehrere Domains hängen an `ResponseOutputFilter`, `AddonsBooted` und `SessionRegenerated`. **Verlangt** REDAXO-Core 6.x ab #6906.
+
 ## 1.0.0-beta.15 – 2026-12-23
 
 - An den REDAXO-Core angepasst (#6892, typisierte Extension Points des Backend-Layouts): die Anmeldung über mehrere Domains (SSO) hängt an `BackendPageChecked`. **Verlangt** REDAXO-Core 6.x ab #6892.

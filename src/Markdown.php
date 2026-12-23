@@ -13,6 +13,7 @@ use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\AsExtension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
 use Redaxo\Core\ExtensionPoint\ExtensionPoint;
+use Redaxo\Core\Http\ExtensionPoint\ResponseOutputFilter;
 use Redaxo\Core\Http\Response;
 use Redaxo\Core\Security\BackendLogin;
 use Throwable;
@@ -61,7 +62,7 @@ final class Markdown
     }
 
     /** @internal Page → Markdown (only for visitors, not while editing) */
-    #[AsExtension('OUTPUT_FILTER', ExtensionLevel::Late)]
+    #[AsExtension(ResponseOutputFilter::class, ExtensionLevel::Late)]
     public static function output(ExtensionPoint $ep): ?string
     {
         if (!Core::isFrontend() || !self::requested() || str_starts_with(Response::getStatus(), '404') || BackendLogin::hasSession()) {

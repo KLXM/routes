@@ -2,6 +2,7 @@
 
 namespace Klxm\Routes;
 
+use Redaxo\Core\Addon\ExtensionPoint\AddonsBooted;
 use Redaxo\Core\Core;
 use Redaxo\Core\ExtensionPoint\AsExtension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
@@ -59,7 +60,7 @@ final class Endpoints
     }
 
     /** @internal */
-    #[AsExtension('PACKAGES_INCLUDED', ExtensionLevel::Early)]
+    #[AsExtension(AddonsBooted::class, ExtensionLevel::Early)]
     public static function early(): void
     {
         if (!Core::isFrontend() || !Core::hasRequest()) {
@@ -85,7 +86,7 @@ final class Endpoints
     }
 
     /** @internal No page found: redirects and shortlinks, else note the 404 */
-    #[AsExtension('PACKAGES_INCLUDED', ExtensionLevel::Late)]
+    #[AsExtension(AddonsBooted::class, ExtensionLevel::Late)]
     public static function late(): void
     {
         if (!Core::isFrontend() || !Core::hasRequest() || !str_starts_with(Response::getStatus(), '404') || '' !== Request::request('rex-api-call', 'string', '')

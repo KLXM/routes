@@ -2,17 +2,18 @@
 
 namespace Klxm\Routes;
 
+use Redaxo\Core\Addon\ExtensionPoint\AddonsBooted;
 use Redaxo\Core\Backend\ExtensionPoint\BackendPageChecked;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\ExtensionPoint\AsExtension;
 use Redaxo\Core\ExtensionPoint\ExtensionLevel;
-use Redaxo\Core\ExtensionPoint\ExtensionPoint;
 use Redaxo\Core\Http\Request;
 use Redaxo\Core\Http\Response;
 use Redaxo\Core\Http\Session;
 use Redaxo\Core\Security\BackendLogin;
 use Redaxo\Core\Security\CsrfToken;
+use Redaxo\Core\Security\ExtensionPoint\SessionRegenerated;
 use Redaxo\Core\Security\Login;
 use Redaxo\Core\Security\User;
 use Redaxo\Core\Security\UserSession;
@@ -170,7 +171,7 @@ final class Sso
     }
 
     /** @internal Logged out (?rex_logged_out=1): the session ID stays – end the sessions of its group on all domains */
-    #[AsExtension('PACKAGES_INCLUDED')]
+    #[AsExtension(AddonsBooted::class)]
     public static function loggedOut(): void
     {
         if (!Core::isBackend() || !Request::get('rex_logged_out', 'bool', false) || '' === ($sid = (string) session_id())) {
@@ -184,14 +185,12 @@ final class Sso
 
     /**
      * @internal New session ID (e.g. after elevating rights): keep the group membership
-     *
-     * @param ExtensionPoint<null> $ep
      */
-    #[AsExtension('SESSION_REGENERATED')]
-    public static function regenerated(ExtensionPoint $ep): void
+    #[AsExtension(SessionRegenerated::class)]
+    public static function regenerated(SessionRegenerated $ep): void
     {
-        $previous = (string) $ep->getParam('previous_id');
-        $new = (string) $ep->getParam('new_id');
+        $previous = $ep->previousId;
+        $new = $ep->newId;
         if ('' !== $previous && '' !== $new && $previous !== $new) {
             Sql::factory()->setQuery('UPDATE ' . self::SESSION_TABLE . ' SET session_id = ? WHERE session_id = ?', [$new, $previous]);
         }
