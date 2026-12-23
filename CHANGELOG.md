@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.15 – unveröffentlicht
+
+- An den REDAXO-Core angepasst (#6892, typisierte Extension Points des Backend-Layouts): die Anmeldung über mehrere Domains (SSO) hängt an `BackendPageChecked`. **Verlangt** REDAXO-Core 6.x ab #6892.
+
 ## 1.0.0-beta.14 – 2026-12-08
 
 - Hilfeseite: Titel nicht mehr doppelt escapt (Anpassung an REDAXO-Core #6854). Screenshots aus der README werden im Backend ausgelassen, statt als fehlende Bilder zu erscheinen.

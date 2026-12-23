@@ -2,6 +2,7 @@
 
 namespace Klxm\Routes;
 
+use Redaxo\Core\Backend\ExtensionPoint\BackendPageChecked;
 use Redaxo\Core\Core;
 use Redaxo\Core\Database\Sql;
 use Redaxo\Core\ExtensionPoint\AsExtension;
@@ -128,7 +129,7 @@ final class Sso
     // ------------------------------------------------------------------ Backend: chain over all domains
 
     /** @internal After every backend page: missing sessions on other domains → redirect chain */
-    #[AsExtension('PAGE_CHECKED', ExtensionLevel::Late)]
+    #[AsExtension(BackendPageChecked::class, ExtensionLevel::Late)]
     public static function syncBackend(): void
     {
         $user = Core::getUser();
