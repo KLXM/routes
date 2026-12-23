@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0-beta.15 – unveröffentlicht
+## 1.0.0-beta.15 – 2026-12-23
 
 - An den REDAXO-Core angepasst (#6892, typisierte Extension Points des Backend-Layouts): die Anmeldung über mehrere Domains (SSO) hängt an `BackendPageChecked`. **Verlangt** REDAXO-Core 6.x ab #6892.
 
