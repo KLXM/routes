@@ -1,11 +1,12 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.0.0-beta.17 – 2027-01-01
 
 - **URL-Schema je Domain** (neue Seite „URL-Schema“ oder `DomainDefinition::scheme()`): Endung von Artikeln und Kategorien (`/`, `.html`, keine), Pfad (alle Kategorien, nur die eigene Kategorie, nur der Name), eigene Sprachkürzel (`en = english`), Kategorie zeigt ihren ersten Artikel (immer oder wenn der Startartikel leer ist), Schreibweise (ASCII oder Unicode, Ersetzungen wie `& = und`, Höchstlänge je Abschnitt). Die Vorschau zeigt alte und neue Adressen und doppelte Adressen; beim Speichern leiten alte Adressen mit 301 weiter (Herkunft „scheme“). Ohne Einstellungen bleibt alles wie in yrewrite. routes dekoriert dafür das Schema von yrewrite (`YRewrite::setScheme()`), ein eigenes Schema eines anderen AddOns bleibt für Domains ohne Einstellungen in Kraft.
 - **App & Icon je Domain** (neue Seite „App und Icon“ oder `DomainDefinition::app()`): Favicon (`/favicon.ico`, `/favicon.svg` mit Farben für den Dunkelmodus), `/apple-touch-icon.png` und App-Icons (192, 512, maskierbar) aus Buchstaben oder einem Bild des Medienpools, Form, Akzentpunkt; theme-color hell und dunkel; Web-App-Manifest je Sprache (Name, Kurzname, Beschreibung je Sprache, Kurzbefehle); optional Offline-Modus mit Service Worker und Offline-Seite. Vorschau aller Icons im Backend. Angelehnt an die App-Icons von KLXM Studio.
 - **Moderne SEO und GEO:** robots-Tag indexierbarer Seiten mit `max-image-preview:large`, `max-snippet:-1`, `max-video-preview:-1`; Sprachfassungen einer Seite in der `sitemap.xml` (hreflang mit x-default); Content-Signale (contentsignals.org) in der `robots.txt` aus der KI-Einstellung; Speculation Rules (Seiten vorausladen oder vorab anzeigen) per HTTP-Header ohne Inline-Skript; `/.well-known/security.txt` mit Kontakt. Alles je Domain unter „Domains“.
 - Neuer Extension Point `AppName` (Name der Web-App), Feld `Klxm\Routes\Form\Color` (Farbwahl für Formulare des Cores).
+- Kurzname der Web-App ohne eigene Angabe: Ein langer Name wird an einer Wortgrenze gekürzt statt mitten im Wort.
 
 ## 1.0.0-beta.16 – 2026-12-23
 
