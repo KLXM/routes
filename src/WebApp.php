@@ -59,7 +59,18 @@ final class WebApp
     {
         $short = trim(Settings::appLanguage($domain->getName(), $languageId)->shortName);
 
-        return '' !== $short ? $short : mb_substr(self::name($domain, $languageId), 0, 12);
+        if ('' !== $short) {
+            return $short;
+        }
+        $name = self::name($domain, $languageId);
+        if (mb_strlen($name) <= 12) {
+            return $name;
+        }
+        // cut at a word boundary instead of mid-word
+        $cut = mb_substr($name, 0, 13);
+        $space = mb_strrpos($cut, ' ');
+
+        return false !== $space && $space > 0 ? rtrim(mb_substr($cut, 0, $space)) : mb_substr($name, 0, 12);
     }
 
     /**
