@@ -1,31 +1,59 @@
-# routes
+# routes – yrewrite extras
 
-**REDAXO 6 AddOn :: ergänzt [yrewrite](https://github.com/yakamara/yrewrite) um das, was dort fehlt.**
-Kompatibel mit [fluid](https://github.com/KLXM/fluid), läuft aber in jedem REDAXO-6-Projekt mit yrewrite 3.
+**REDAXO 6 AddOn :: SEO, GEO, URL-Schema, App-Icon und Weiterleitungen für [yrewrite](https://github.com/yakamara/yrewrite) 3.**
 
-Adressen, Domains, SEO-Felder und `sitemap.xml` bleiben bei yrewrite. routes bringt dazu:
-
-| Funktion | Was sie macht |
-|---|---|
-| **llms.txt** | Überblick der Domain für KI-Assistenten, auf Wunsch `llms-full.txt` mit den Texten |
-| **Markdown** | jede Seite als `/seite.md` oder mit `Accept: text/markdown`, angekündigt im Seitenkopf |
-| **KI-Crawler** | je Domain: alle erlauben, nur Training sperren, alle sperren (in der `robots.txt`) |
-| **Linkvorschau** | Vorschau beim Teilen erlauben, auch wenn die Domain für Suchmaschinen gesperrt ist |
-| **Weiterleitungen** | mit Platzhalter (`/alt/*` → `/neu/*`), 301/302/303/307/308/410, Ablaufdatum, CSV-Import und -Export |
-| **404-Protokoll** | die letzten 200 Adressen mit Anzahl, ohne IP und Referrer |
-| **Kurzlinks** | Wunschadresse oder Code, mit Klicks und Ablaufdatum |
-| **IndexNow** | Änderungen an Bing, Yandex & Co. melden (Cronjob) |
-| **SEO & KI** | Hinweise für Redakteure mit Punktzahl, je Seite und für die Domain |
-| **Eine Anmeldung** | einmal im Backend anmelden, auf allen eingeschalteten Domains angemeldet |
-| **URL-Schema** | je Domain: Endung (`/`, `.html`, keine), Pfad (alle Kategorien, nur die eigene, nur der Name), eigene Sprachkürzel, Kategorie → erster Artikel, Schreibweise (ASCII/Unicode, Ersetzungen, Höchstlänge); Vorschau mit Kollisionsprüfung, alte Adressen leiten mit 301 weiter |
-| **App & Icon** | je Domain: Favicon (ICO, SVG mit Dunkelmodus), Apple-Touch-Icon, App-Icons (auch maskierbar) aus Buchstaben oder einem Bild; theme-color hell/dunkel; Web-App-Manifest je Sprache mit Kurzbefehlen; optional Offline-Modus (Service Worker) |
-| **SEO & GEO** | große Vorschaubilder (`max-image-preview:large`), Sprachfassungen in der Sitemap (hreflang, x-default), Content-Signale in der `robots.txt`, Speculation Rules (Seiten vorausladen, per HTTP-Header), `/.well-known/security.txt` |
-
-Mit fluid plus stehen „SEO & KI“, Kurzlinks und der Domainwechsel auch im Editor auf der Website.
+Kompatibel mit [fluid](https://github.com/KLXM/fluid), läuft aber in jedem REDAXO-6-Projekt mit yrewrite 3. Adressen,
+Domains, SEO-Felder und `sitemap.xml` bleiben bei yrewrite – routes ergänzt, was dort fehlt, und baut nichts nach.
+Alles lässt sich je Domain im Backend einstellen oder im Code festlegen.
 
 ![Einstellungen je Domain](docs/screenshots/domains.jpg)
 
-![SEO & KI im Editor](docs/screenshots/seo-ki.jpg)
+## Funktionen
+
+### GEO – für KI-Assistenten
+- **llms.txt** – Überblick der Domain für KI-Assistenten, auf Wunsch `llms-full.txt` mit den Texten
+- **Markdown** – jede Seite als `/seite.md` oder mit `Accept: text/markdown`, angekündigt im Seitenkopf
+- **KI-Crawler** – alle erlauben, nur Training sperren oder alle sperren (in der `robots.txt`)
+- **Content-Signale** ([contentsignals.org](https://contentsignals.org)) in der `robots.txt`, passend zur KI-Einstellung
+
+### SEO
+- **SEO & KI** – Hinweise für Redakteure mit Punktzahl, je Seite und für die Domain
+- **Große Vorschaubilder** – `max-image-preview:large`, `max-snippet:-1`, `max-video-preview:-1` im robots-Tag
+- **Sprachfassungen in der Sitemap** – hreflang mit x-default
+- **Linkvorschau** beim Teilen erlauben, auch wenn die Domain für Suchmaschinen gesperrt ist
+- **IndexNow** – Änderungen an Bing, Yandex & Co. melden (Cronjob)
+- **Speculation Rules** – Seiten vorausladen oder vorab anzeigen, per HTTP-Header ohne Inline-Skript
+- **security.txt** unter `/.well-known/security.txt`
+
+### Adressen
+- **URL-Schema je Domain** – Endung (`/`, `.html`, keine), Pfad (alle Kategorien, nur die eigene, nur der Name),
+  eigene Sprachkürzel (`en = english`), Kategorie zeigt ihren ersten Artikel, Schreibweise (ASCII/Unicode, Ersetzungen
+  wie `& = und`, Höchstlänge). Vorschau mit Prüfung auf doppelte Adressen; alte Adressen leiten mit 301 weiter.
+- **Weiterleitungen** – mit Platzhalter (`/alt/*` → `/neu/*`), 301/302/303/307/308/410, Ablaufdatum, CSV-Import und -Export
+- **404-Protokoll** – die letzten 200 Adressen mit Anzahl, ohne IP und Referrer
+- **Kurzlinks** – Wunschadresse oder Code, mit Klicks und Ablaufdatum
+
+### App & Icon
+- **Favicon** (`/favicon.ico`, `/favicon.svg` mit Farben für den Dunkelmodus), **Apple-Touch-Icon** und **App-Icons**
+  (192, 512, maskierbar) aus Buchstaben oder einem Bild des Medienpools – mit Vorschau im Backend
+- **theme-color** hell und dunkel
+- **Web-App-Manifest** je Sprache mit Name, Kurzname, Beschreibung und Kurzbefehlen
+- **Offline-Modus** (optional) – Service Worker mit Offline-Seite; Backend, Formulare und private Seiten bleiben außen vor
+
+### Betrieb
+- **Eine Anmeldung** – einmal im Backend anmelden, auf allen eingeschalteten Domains angemeldet
+- **Code vor Datenbank** – jede Einstellung auch per Klasse (`#[AsRoutesDomain]`), das Backend zeigt sie dann nur an
+- **Mit fluid plus** stehen „SEO & KI“, Kurzlinks, App & Icon und der Domainwechsel auch im Editor auf der Website
+
+## Screenshots
+
+| URL-Schema: Vorschau vor dem Speichern | App und Icon |
+|---|---|
+| ![URL-Schema](docs/screenshots/scheme.jpg) | ![App und Icon](docs/screenshots/app.jpg) |
+
+| Weiterleitungen | SEO & KI im Editor (fluid plus) |
+|---|---|
+| ![Weiterleitungen](docs/screenshots/redirects.png) | ![SEO & KI im Editor](docs/screenshots/seo-ki.jpg) |
 
 ## Installation
 

@@ -1,31 +1,59 @@
-# routes
+# routes – yrewrite extras
 
-**REDAXO 6 AddOn :: adds to [yrewrite](https://github.com/yakamara/yrewrite) what is missing there.**
-Compatible with [fluid](https://github.com/KLXM/fluid), but runs in every REDAXO 6 project with yrewrite 3.
+**REDAXO 6 AddOn :: SEO, GEO, URL scheme, app icon and redirects for [yrewrite](https://github.com/yakamara/yrewrite) 3.**
 
-Addresses, domains, SEO fields and `sitemap.xml` stay with yrewrite. routes adds:
-
-| Feature | What it does |
-|---|---|
-| **llms.txt** | overview of the domain for AI assistants, optionally `llms-full.txt` with the texts |
-| **Markdown** | every page as `/page.md` or with `Accept: text/markdown`, announced in the page head |
-| **AI crawlers** | per domain: allow all, block training only, block all (in `robots.txt`) |
-| **Link previews** | allow previews when sharing even if the domain is closed for search engines |
-| **Redirects** | with wildcards (`/old/*` → `/new/*`), 301/302/303/307/308/410, expiry date, CSV import and export |
-| **404 log** | the last 200 addresses with count, no IP, no referrer |
-| **Shortlinks** | wished address or code, with clicks and expiry date |
-| **IndexNow** | report changes to Bing, Yandex & co. (cronjob) |
-| **SEO & AI** | advice for editors with a score, per page and for the domain |
-| **One login** | log in to the backend once, logged in on all domains where it is switched on |
-| **URL scheme** | per domain: ending (`/`, `.html`, none), path (all categories, own category only, name only), own language segments, category → first article, spelling (ASCII/Unicode, replacements, maximum length); preview with collision check, old addresses redirect with 301 |
-| **App & icon** | per domain: favicon (ICO, SVG with dark mode), Apple touch icon, app icons (also maskable) from letters or a picture; theme-color light/dark; web app manifest per language with shortcuts; optional offline mode (service worker) |
-| **SEO & GEO** | large preview images (`max-image-preview:large`), language versions in the sitemap (hreflang, x-default), content signals in `robots.txt`, speculation rules (preload pages, by HTTP header), `/.well-known/security.txt` |
-
-With fluid plus, “SEO & AI”, shortlinks and switching the domain are also in the editor on the website.
+Compatible with [fluid](https://github.com/KLXM/fluid), but runs in every REDAXO 6 project with yrewrite 3. Addresses,
+domains, SEO fields and `sitemap.xml` stay with yrewrite – routes adds what is missing there and rebuilds nothing.
+Everything can be set per domain in the backend or defined in code.
 
 ![Settings per domain](docs/screenshots/domains.jpg)
 
-![SEO & AI in the editor](docs/screenshots/seo-ki.jpg)
+## Features
+
+### GEO – for AI assistants
+- **llms.txt** – overview of the domain for AI assistants, optionally `llms-full.txt` with the texts
+- **Markdown** – every page as `/page.md` or with `Accept: text/markdown`, announced in the page head
+- **AI crawlers** – allow all, block training only or block all (in `robots.txt`)
+- **Content signals** ([contentsignals.org](https://contentsignals.org)) in `robots.txt`, matching the AI setting
+
+### SEO
+- **SEO & AI** – advice for editors with a score, per page and for the domain
+- **Large preview images** – `max-image-preview:large`, `max-snippet:-1`, `max-video-preview:-1` in the robots tag
+- **Language versions in the sitemap** – hreflang with x-default
+- **Link previews** when sharing, even if the domain is closed for search engines
+- **IndexNow** – report changes to Bing, Yandex & co. (cronjob)
+- **Speculation rules** – preload or prerender pages, by HTTP header without inline script
+- **security.txt** at `/.well-known/security.txt`
+
+### Addresses
+- **URL scheme per domain** – ending (`/`, `.html`, none), path (all categories, own category only, name only), own
+  language segments (`en = english`), category shows its first article, spelling (ASCII/Unicode, replacements like
+  `& = and`, maximum length). Preview with a check for duplicate addresses; old addresses redirect with 301.
+- **Redirects** – with wildcards (`/old/*` → `/new/*`), 301/302/303/307/308/410, expiry date, CSV import and export
+- **404 log** – the last 200 addresses with count, no IP, no referrer
+- **Shortlinks** – wished address or code, with clicks and expiry date
+
+### App & icon
+- **Favicon** (`/favicon.ico`, `/favicon.svg` with dark mode colours), **Apple touch icon** and **app icons**
+  (192, 512, maskable) from letters or a picture of the media pool – with a preview in the backend
+- **theme-color** light and dark
+- **Web app manifest** per language with name, short name, description and shortcuts
+- **Offline mode** (optional) – service worker with an offline page; backend, forms and private pages are left out
+
+### Operation
+- **One login** – log in to the backend once, logged in on all domains where it is switched on
+- **Code before database** – every setting also by class (`#[AsRoutesDomain]`), the backend then only shows it
+- **With fluid plus**, “SEO & AI”, shortlinks, app & icon and switching the domain are also in the editor on the website
+
+## Screenshots
+
+| URL scheme: preview before saving | App and icon |
+|---|---|
+| ![URL scheme](docs/screenshots/scheme.jpg) | ![App and icon](docs/screenshots/app.jpg) |
+
+| Redirects | SEO & AI in the editor (fluid plus) |
+|---|---|
+| ![Redirects](docs/screenshots/redirects.png) | ![SEO & AI in the editor](docs/screenshots/seo-ki.jpg) |
 
 ## Installation
 
