@@ -101,6 +101,7 @@ routes_link_kind = Kind of link
 routes_redirect_target_placeholder = /path, https://…, media://file.pdf
 
 # Columns of sources (editing on the website)
+routes_section = Extras
 routes_advice = SEO & AI
 routes_ai = AI crawlers
 routes_ai_note = Rules in robots.txt. Blocked answer bots remove the website from AI answers.

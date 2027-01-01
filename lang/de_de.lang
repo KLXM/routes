@@ -101,6 +101,7 @@ routes_link_kind = Art des Links
 routes_redirect_target_placeholder = /pfad, https://…, media://datei.pdf
 
 # Spalten von Quellen (Bearbeiten im Frontend)
+routes_section = Extras
 routes_advice = SEO & KI
 routes_ai = KI-Crawler
 routes_ai_note = Regeln in der robots.txt. Gesperrte Antwort-Bots nehmen die Website aus KI-Antworten.

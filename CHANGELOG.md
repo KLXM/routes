@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Backend: routes ist jetzt ein Bereich der Seite YRewrite (**YRewrite → Extras**) statt eines eigenen Eintrags im Hauptmenü. Die Adressen der Seiten lauten `yrewrite/routes/…` (vorher `routes/…`). Wer nur Rechte für routes hat, sieht auf der Seite YRewrite nur die Extras.
+- README mit Titelbild, Funktionsliste und aktuellen Screenshots.
+
 ## 1.0.0-beta.17 – 2027-01-01
 
 - **URL-Schema je Domain** (neue Seite „URL-Schema“ oder `DomainDefinition::scheme()`): Endung von Artikeln und Kategorien (`/`, `.html`, keine), Pfad (alle Kategorien, nur die eigene Kategorie, nur der Name), eigene Sprachkürzel (`en = english`), Kategorie zeigt ihren ersten Artikel (immer oder wenn der Startartikel leer ist), Schreibweise (ASCII oder Unicode, Ersetzungen wie `& = und`, Höchstlänge je Abschnitt). Die Vorschau zeigt alte und neue Adressen und doppelte Adressen; beim Speichern leiten alte Adressen mit 301 weiter (Herkunft „scheme“). Ohne Einstellungen bleibt alles wie in yrewrite. routes dekoriert dafür das Schema von yrewrite (`YRewrite::setScheme()`), ein eigenes Schema eines anderen AddOns bleibt für Domains ohne Einstellungen in Kraft.

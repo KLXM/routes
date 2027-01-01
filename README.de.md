@@ -1,10 +1,12 @@
 # routes – yrewrite extras
 
+![routes für REDAXO 6 – yrewrite extras: SEO, GEO, Adressen und App-Icon je Domain](docs/screenshots/titel.png)
+
 **REDAXO 6 AddOn :: SEO, GEO, URL-Schema, App-Icon und Weiterleitungen für [yrewrite](https://github.com/yakamara/yrewrite) 3.**
 
 Kompatibel mit [fluid](https://github.com/KLXM/fluid), läuft aber in jedem REDAXO-6-Projekt mit yrewrite 3. Adressen,
 Domains, SEO-Felder und `sitemap.xml` bleiben bei yrewrite – routes ergänzt, was dort fehlt, und baut nichts nach.
-Alles lässt sich je Domain im Backend einstellen oder im Code festlegen.
+Alles lässt sich je Domain im Backend (**YRewrite → Extras**) einstellen oder im Code festlegen.
 
 ![Einstellungen je Domain](docs/screenshots/domains.jpg)
 
@@ -53,7 +55,7 @@ Alles lässt sich je Domain im Backend einstellen oder im Code festlegen.
 
 | Weiterleitungen | SEO & KI im Editor (fluid plus) |
 |---|---|
-| ![Weiterleitungen](docs/screenshots/redirects.png) | ![SEO & KI im Editor](docs/screenshots/seo-ki.jpg) |
+| ![Weiterleitungen](docs/screenshots/redirects.jpg) | ![SEO & KI im Editor](docs/screenshots/seo-ki.jpg) |
 
 ## Installation
 
@@ -66,7 +68,7 @@ yrewrite 3 wird mitinstalliert; dort Domain anlegen und `.htaccess` setzen.
 
 ## Einstellen
 
-Im Backend unter **yrewrite extras (routes) → Domains**, oder im Code. Der Code geht vor, das Backend zeigt ihn dann nur an:
+Im Backend unter **YRewrite → Extras → Domains**, oder im Code. Der Code geht vor, das Backend zeigt ihn dann nur an:
 
 ```php
 use Klxm\Routes\Attribute\AsRoutesDomain;
