@@ -52,35 +52,3 @@
     // content loaded later (e.g. by the core's PJAX navigation)
     document.addEventListener('rex:ready', init);
 })();
-
-/* klxm/routes – page „App und Icon“: show only the fields that apply (letters or picture, dark colors, web app) */
-(() => {
-    const rules = {
-        text: (v) => v.mode === 'letters', fg: (v) => v.mode === 'letters', dot: (v) => v.mode === 'letters',
-        dotColor: (v) => v.mode === 'letters' && v.dot, image: (v) => v.mode === 'image', svg: (v) => v.mode === 'image',
-        darkBg: (v) => v.dark, darkFg: (v) => v.dark, themeDark: (v) => v.dark,
-        display: (v) => v.manifest, offline: (v) => v.manifest, shortcuts: (v) => v.manifest,
-    };
-    const setup = (form) => {
-        if (form.dataset.routesAppReady) {
-            return;
-        }
-        form.dataset.routesAppReady = '1';
-        const el = (n) => form.querySelector('[name="routes_app[' + n + ']"]:not([type=hidden])');
-        const update = () => {
-            const v = { mode: el('mode')?.value, dot: el('dot')?.checked, dark: el('dark')?.checked, manifest: el('manifest')?.checked };
-            for (const [name, show] of Object.entries(rules)) {
-                const row = form.querySelector('[name="routes_app[' + name + ']"]')?.closest('.rex-field');
-                if (row) {
-                    row.hidden = !show(v);
-                }
-            }
-        };
-        form.addEventListener('change', update);
-        update();
-    };
-    const run = () => document.querySelectorAll('form[data-routes-app]').forEach(setup);
-    document.addEventListener('DOMContentLoaded', run);
-    document.addEventListener('rex:ready', run);
-    run();
-})();

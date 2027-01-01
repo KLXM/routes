@@ -12,10 +12,4 @@ abstract class DomainDefinition
 
     /** URL scheme, see {@see SchemeSettings} */
     public function scheme(SchemeSettings $s): void {}
-
-    /** Favicon, app icon and web app, see {@see AppSettings} */
-    public function app(AppSettings $s): void {}
-
-    /** Name of the web app in a language */
-    public function appLanguage(AppLanguage $s, int $languageId): void {}
 }

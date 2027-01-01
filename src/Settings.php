@@ -20,8 +20,6 @@ final class Settings
 {
     private const string CONFIG = 'domains';
     private const string SCHEME = 'scheme';
-    private const string APP = 'app';
-    private const string APP_LANGUAGE = 'app_language';
 
     /** @var array<string, DomainDefinition>|null */
     private static ?array $code = null;
@@ -41,33 +39,16 @@ final class Settings
         return self::$loaded[self::SCHEME . '|' . $domain] ??= self::load(self::SCHEME, $domain, new SchemeSettings(), static fn (DomainDefinition $d, SchemeSettings $s) => $d->scheme($s));
     }
 
-    public static function app(string $domain): AppSettings
-    {
-        return self::$loaded[self::APP . '|' . $domain] ??= self::load(self::APP, $domain, new AppSettings(), static fn (DomainDefinition $d, AppSettings $s) => $d->app($s));
-    }
-
-    public static function appLanguage(string $domain, int $languageId): AppLanguage
-    {
-        $key = $domain . '|' . $languageId;
-
-        return self::$loaded[self::APP_LANGUAGE . '|' . $key] ??= self::load(self::APP_LANGUAGE, $key, new AppLanguage(), static fn (DomainDefinition $d, AppLanguage $s) => $d->appLanguage($s, $languageId), $domain);
-    }
-
-    /**
-     * Is the section fixed in code ({@see AsRoutesDomain})? `domains` for {@see DomainSettings}, `scheme`, `app` (with
-     * the languages).
-     */
+    /** Is the section fixed in code ({@see AsRoutesDomain})? `domains` for {@see DomainSettings}, `scheme`. */
     public static function fixed(string $domain, string $section = self::CONFIG): bool
     {
         $definition = self::definition($domain);
         if (null === $definition || self::CONFIG === $section) {
             return null !== $definition;
         }
-        $method = new ReflectionMethod($definition, self::SCHEME === $section ? 'scheme' : 'app');
-        $language = new ReflectionMethod($definition, 'appLanguage');
+        $method = new ReflectionMethod($definition, 'scheme');
 
-        return DomainDefinition::class !== $method->getDeclaringClass()->name
-            || self::APP === $section && DomainDefinition::class !== $language->getDeclaringClass()->name;
+        return DomainDefinition::class !== $method->getDeclaringClass()->name;
     }
 
     public static function save(string $domain, DomainSettings $s): void
@@ -81,16 +62,6 @@ final class Settings
     public static function saveScheme(string $domain, SchemeSettings $s): void
     {
         self::store(self::SCHEME, $domain, $s);
-    }
-
-    public static function saveApp(string $domain, AppSettings $s): void
-    {
-        self::store(self::APP, $domain, $s);
-    }
-
-    public static function saveAppLanguage(string $domain, int $languageId, AppLanguage $s): void
-    {
-        self::store(self::APP_LANGUAGE, $domain . '|' . $languageId, $s);
     }
 
     /**
@@ -116,7 +87,7 @@ final class Settings
      * @param callable(DomainDefinition, T): void $apply
      * @return T
      */
-    private static function load(string $config, string $key, object $s, callable $apply, ?string $domain = null): object
+    private static function load(string $config, string $key, object $s, callable $apply): object
     {
         foreach ((array) (((array) RoutesAddon::instance()->getConfig($config, []))[$key] ?? []) as $name => $value) {
             $name = (string) $name;
@@ -132,7 +103,7 @@ final class Settings
                 // stored by another version: keep the default
             }
         }
-        $definition = self::definition($domain ?? $key);
+        $definition = self::definition($key);
         if (null !== $definition) {
             $apply($definition, $s);
         }

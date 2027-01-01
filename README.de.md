@@ -1,8 +1,8 @@
 # routes – yrewrite extras
 
-![routes für REDAXO 6 – yrewrite extras: SEO, GEO, Adressen und App-Icon je Domain](docs/screenshots/titel.png)
+![routes für REDAXO 6 – yrewrite extras: SEO, GEO und Adressen je Domain](docs/screenshots/titel.png)
 
-**REDAXO 6 AddOn :: SEO, GEO, URL-Schema, App-Icon und Weiterleitungen für [yrewrite](https://github.com/yakamara/yrewrite) 3.**
+**REDAXO 6 AddOn :: SEO, GEO, URL-Schema und Weiterleitungen für [yrewrite](https://github.com/yakamara/yrewrite) 3.**
 
 Kompatibel mit [fluid](https://github.com/KLXM/fluid), läuft aber in jedem REDAXO-6-Projekt mit yrewrite 3. Adressen,
 Domains, SEO-Felder und `sitemap.xml` bleiben bei yrewrite – routes ergänzt, was dort fehlt, und baut nichts nach.
@@ -35,23 +35,16 @@ Alles lässt sich je Domain im Backend (**YRewrite → Extras**) einstellen oder
 - **404-Protokoll** – die letzten 200 Adressen mit Anzahl, ohne IP und Referrer
 - **Kurzlinks** – Wunschadresse oder Code, mit Klicks und Ablaufdatum
 
-### App & Icon
-- **Favicon** (`/favicon.ico`, `/favicon.svg` mit Farben für den Dunkelmodus), **Apple-Touch-Icon** und **App-Icons**
-  (192, 512, maskierbar) aus Buchstaben oder einem Bild des Medienpools – mit Vorschau im Backend
-- **theme-color** hell und dunkel
-- **Web-App-Manifest** je Sprache mit Name, Kurzname, Beschreibung und Kurzbefehlen
-- **Offline-Modus** (optional) – Service Worker mit Offline-Seite; Backend, Formulare und private Seiten bleiben außen vor
-
 ### Betrieb
 - **Eine Anmeldung** – einmal im Backend anmelden, auf allen eingeschalteten Domains angemeldet
 - **Code vor Datenbank** – jede Einstellung auch per Klasse (`#[AsRoutesDomain]`), das Backend zeigt sie dann nur an
-- **Mit fluid plus** stehen „SEO & KI“, Kurzlinks, App & Icon und der Domainwechsel auch im Editor auf der Website
+- **Mit fluid plus** stehen „SEO & KI“, Kurzlinks und der Domainwechsel auch im Editor auf der Website
 
 ## Screenshots
 
-| URL-Schema: Vorschau vor dem Speichern | App und Icon |
+| URL-Schema: Vorschau vor dem Speichern | Regeln & 404 |
 |---|---|
-| ![URL-Schema](docs/screenshots/scheme.jpg) | ![App und Icon](docs/screenshots/app.jpg) |
+| ![URL-Schema](docs/screenshots/scheme.jpg) | ![Regeln & 404](docs/screenshots/redirects.jpg) |
 
 | Regeln & 404 | SEO & KI im Editor (fluid plus) |
 |---|---|
@@ -87,7 +80,7 @@ final class MainDomain extends DomainDefinition
 }
 ```
 
-URL-Schema und App-Icon stehen unter **URL-Schema** und **App und Icon**; im Code in derselben Klasse:
+Das URL-Schema steht unter **URL-Schema**; im Code in derselben Klasse:
 
 ```php
     public function scheme(SchemeSettings $s): void
@@ -96,19 +89,11 @@ URL-Schema und App-Icon stehen unter **URL-Schema** und **App und Icon**; im Cod
         $s->path = 'category';          // full | category | flat
         $s->languages = "en = english";
     }
-
-    public function app(AppSettings $s): void
-    {
-        $s->active = true;
-        $s->text = 'M';
-        $s->bg = '#1f2937';
-        $s->font = __DIR__ . '/Inter-Bold.ttf';   // nur im Code: Schrift der Buchstaben
-    }
 ```
 
-Überschreibt die Klasse `scheme()` oder `app()`, ist der Bereich im Backend nur lesbar. Icons zeichnet GD mit FreeType; SVG als
-Quelle braucht Imagick (dessen eigener SVG-Renderer kennt keine Farbverläufe – dann ein PNG als Bild und das SVG als
-„SVG-Favicon“ wählen). Die Dateien liegen unter `data/addons/routes/icons/`.
+Überschreibt die Klasse `scheme()`, ist das URL-Schema im Backend nur lesbar.
+
+Favicon, App-Icons, Web-App-Manifest und Offline-Modus liefert das AddOn [webapp](https://github.com/KLXM/webapp).
 
 Weiterleitungen aus dem Code:
 

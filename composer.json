@@ -18,6 +18,9 @@
         "redaxo/core": "^6.0@dev",
         "yakamara/yrewrite": "^3.0@dev"
     },
+    "suggest": {
+        "klxm/webapp": "Favicon, app icons, web app manifest and offline mode per domain"
+    },
     "conflict": {
         "klxm/fluid": "<1.0.0-beta.50",
         "klxm/fluid_plus": "<1.0.0-beta.32"
