@@ -63,7 +63,6 @@ routes_markdown = Markdown version of every page (/page.md)
 routes_previews = Allow link previews when sharing
 routes_from_code = Defined in code {0}
 routes_domain = Domain
-routes_domains = Domains
 routes_import_done = {0} redirects imported.
 routes_import_nofile = No file.
 routes_test_none = No redirect applies – the address is a page or 404.
@@ -181,5 +180,3 @@ routes_scheme_collision = duplicate
 routes_scheme_now = Now
 routes_scheme_then = Then
 routes_scheme_redirects_added = {0} redirects added.
-
-# App & icon

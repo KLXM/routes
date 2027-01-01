@@ -63,7 +63,6 @@ routes_markdown = Markdown-Fassung jeder Seite (/seite.md)
 routes_previews = Linkvorschau beim Teilen erlauben
 routes_from_code = Im Code festgelegt {0}
 routes_domain = Domain
-routes_domains = Domains
 routes_import_done = {0} Weiterleitungen übernommen.
 routes_import_nofile = Keine Datei.
 routes_test_none = Keine Weiterleitung greift – die Adresse ist eine Seite oder 404.
@@ -181,5 +180,3 @@ routes_scheme_collision = doppelt
 routes_scheme_now = Jetzt
 routes_scheme_then = Danach
 routes_scheme_redirects_added = {0} Weiterleitungen angelegt.
-
-# App & Icon
