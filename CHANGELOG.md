@@ -3,6 +3,7 @@
 ## Unveröffentlicht
 
 - Backend: routes ist jetzt ein Bereich der Seite YRewrite (**YRewrite → Extras**) statt eines eigenen Eintrags im Hauptmenü. Die Adressen der Seiten lauten `yrewrite/routes/…` (vorher `routes/…`). Wer nur Rechte für routes hat, sieht auf der Seite YRewrite nur die Extras.
+- Reiter klarer benannt, damit sie sich von yrewrite abheben: „Einstellungen je Domain“ (vorher „Domains“) und „Regeln & 404“ (vorher „Weiterleitungen“) mit einem Hinweis, was hier anders ist als in YRewrite → Weiterleitungen. Rechte heißen „YRewrite Extras: …“.
 - README mit Titelbild, Funktionsliste und aktuellen Screenshots.
 
 ## 1.0.0-beta.17 – 2027-01-01

@@ -53,9 +53,9 @@ Everything can be set per domain in the backend (**YRewrite → Extras**) or def
 |---|---|
 | ![URL scheme](docs/screenshots/scheme.jpg) | ![App and icon](docs/screenshots/app.jpg) |
 
-| Redirects | SEO & AI in the editor (fluid plus) |
+| Rules & 404 | SEO & AI in the editor (fluid plus) |
 |---|---|
-| ![Redirects](docs/screenshots/redirects.jpg) | ![SEO & AI in the editor](docs/screenshots/seo-ki.jpg) |
+| ![Rules & 404](docs/screenshots/redirects.jpg) | ![SEO & AI in the editor](docs/screenshots/seo-ki.jpg) |
 
 ## Installation
 
@@ -68,7 +68,7 @@ yrewrite 3 is installed along; create the domain there and set the `.htaccess`.
 
 ## Settings
 
-In the backend under **YRewrite → Extras → Domains**, or in code. Code wins, the backend then only shows it:
+In the backend under **YRewrite → Extras → Settings per domain**, or in code. Code wins, the backend then only shows it:
 
 ```php
 use Klxm\Routes\Attribute\AsRoutesDomain;

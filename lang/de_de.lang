@@ -1,7 +1,7 @@
 routes_title = yrewrite extras (routes)
 routes_perm_base = Adressen & SEO: Prüfung und 404-Protokoll sehen
-routes_perm_redirects = Adressen & SEO: Weiterleitungen und Kurzlinks pflegen
-routes_perm_sites = yrewrite extras: Einstellungen der Domains ändern
+routes_perm_redirects = YRewrite Extras: Regeln, Weiterleitungen und Kurzlinks pflegen
+routes_perm_sites = YRewrite Extras: Einstellungen je Domain ändern
 routes_redirects = Weiterleitungen
 routes_docs = Hilfe
 routes_saved = Gespeichert.
@@ -101,6 +101,9 @@ routes_link_kind = Art des Links
 routes_redirect_target_placeholder = /pfad, https://…, media://datei.pdf
 
 # Spalten von Quellen (Bearbeiten im Frontend)
+routes_tab_domains = Einstellungen je Domain
+routes_tab_rules = Regeln & 404
+routes_rules_intro = Umzüge und Aufräumen: Regeln mit Platzhalter (<code>/alt/*</code>), 410 „entfernt“, für alle Domains, aus dem Code, mit Test, Import und Export – dazu das 404-Protokoll. Einfache Weiterleitungen einer Adresse gehen auch in <a href="{0}">YRewrite → Weiterleitungen</a>.
 routes_section = Extras
 routes_advice = SEO & KI
 routes_ai = KI-Crawler

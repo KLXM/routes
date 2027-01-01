@@ -1,7 +1,7 @@
 routes_title = yrewrite extras (routes)
 routes_perm_base = Addresses & SEO: see the check and the 404 log
-routes_perm_redirects = Addresses & SEO: manage redirects and shortlinks
-routes_perm_sites = Addresses & SEO: change websites, domains and their settings
+routes_perm_redirects = YRewrite Extras: manage rules, redirects and shortlinks
+routes_perm_sites = YRewrite Extras: change the settings per domain
 routes_redirects = Redirects
 routes_docs = Help
 routes_saved = Saved.
@@ -101,6 +101,9 @@ routes_link_kind = Kind of link
 routes_redirect_target_placeholder = /path, https://…, media://file.pdf
 
 # Columns of sources (editing on the website)
+routes_tab_domains = Settings per domain
+routes_tab_rules = Rules & 404
+routes_rules_intro = Moves and clean-ups: rules with wildcards (<code>/old/*</code>), 410 “gone”, for all domains, from code, with test, import and export – plus the 404 log. Simple redirects of one address also work in <a href="{0}">YRewrite → Forwards</a>.
 routes_section = Extras
 routes_advice = SEO & AI
 routes_ai = AI crawlers

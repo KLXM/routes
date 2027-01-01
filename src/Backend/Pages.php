@@ -37,10 +37,10 @@ final class Pages
             ->setRequiredPermissions(Perm::BASE);
         foreach ([
             'advice' => [I18n::msg('routes_advice'), null],
-            'domains' => [I18n::msg('routes_domains'), Perm::SITES],
+            'domains' => [I18n::msg('routes_tab_domains'), Perm::SITES],
             'scheme' => [I18n::msg('routes_scheme'), Perm::SITES],
             'app' => [I18n::msg('routes_app'), Perm::SITES],
-            'redirects' => [I18n::msg('routes_redirects'), Perm::REDIRECTS],
+            'redirects' => [I18n::msg('routes_tab_rules'), Perm::REDIRECTS],
             'docs' => [I18n::msg('routes_docs'), null],
         ] as $key => [$title, $perm]) {
             $page = new Page($key, $title)->setSubPath($addon->getPath('pages/' . $key . '.php'));

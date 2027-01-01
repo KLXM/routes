@@ -55,6 +55,7 @@ if ('' !== $func) {
         }
     }
 }
+echo Message::info(I18n::rawMsg('routes_rules_intro', escape(Url::backendPage('yrewrite/forward'))));
 $sites = '<option value="">' . I18n::msg('routes_all_sites') . '</option>';
 foreach (Website::domains() as $name => $_) {
     $sites .= '<option value="' . escape((string) $name) . '">' . escape((string) $name) . '</option>';
