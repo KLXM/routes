@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 1.0.0-beta.18 – 2027-01-01
 
 - **App & Icon ist jetzt ein eigenes AddOn:** [klxm/webapp](https://github.com/KLXM/webapp) liefert Favicon, App-Icons, Web-App-Manifest und Offline-Modus. routes konzentriert sich auf SEO, GEO, Adressen und Regeln. Entfallen: Reiter „App und Icon“, `Settings::app()`/`appLanguage()`/`saveApp()`/`saveAppLanguage()`, `DomainDefinition::app()`/`appLanguage()`, `AppSettings`, `AppLanguage`, `AppIcons`, `WebApp`, Extension Point `AppName`, Feld `Form\Color`.
 - Backend: routes ist jetzt ein Bereich der Seite YRewrite (**YRewrite → Extras**) statt eines eigenen Eintrags im Hauptmenü. Die Adressen der Seiten lauten `yrewrite/routes/…` (vorher `routes/…`). Wer nur Rechte für routes hat, sieht auf der Seite YRewrite nur die Extras.
