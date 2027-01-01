@@ -17,6 +17,9 @@ Adressen, Domains, SEO-Felder und `sitemap.xml` bleiben bei yrewrite. routes bri
 | **IndexNow** | Änderungen an Bing, Yandex & Co. melden (Cronjob) |
 | **SEO & KI** | Hinweise für Redakteure mit Punktzahl, je Seite und für die Domain |
 | **Eine Anmeldung** | einmal im Backend anmelden, auf allen eingeschalteten Domains angemeldet |
+| **URL-Schema** | je Domain: Endung (`/`, `.html`, keine), Pfad (alle Kategorien, nur die eigene, nur der Name), eigene Sprachkürzel, Kategorie → erster Artikel, Schreibweise (ASCII/Unicode, Ersetzungen, Höchstlänge); Vorschau mit Kollisionsprüfung, alte Adressen leiten mit 301 weiter |
+| **App & Icon** | je Domain: Favicon (ICO, SVG mit Dunkelmodus), Apple-Touch-Icon, App-Icons (auch maskierbar) aus Buchstaben oder einem Bild; theme-color hell/dunkel; Web-App-Manifest je Sprache mit Kurzbefehlen; optional Offline-Modus (Service Worker) |
+| **SEO & GEO** | große Vorschaubilder (`max-image-preview:large`), Sprachfassungen in der Sitemap (hreflang, x-default), Content-Signale in der `robots.txt`, Speculation Rules (Seiten vorausladen, per HTTP-Header), `/.well-known/security.txt` |
 
 Mit fluid plus stehen „SEO & KI“, Kurzlinks und der Domainwechsel auch im Editor auf der Website.
 
@@ -53,6 +56,29 @@ final class MainDomain extends DomainDefinition
     }
 }
 ```
+
+URL-Schema und App-Icon stehen unter **URL-Schema** und **App und Icon**; im Code in derselben Klasse:
+
+```php
+    public function scheme(SchemeSettings $s): void
+    {
+        $s->suffix = 'none';            // '' wie yrewrite | '/' | '.html' | 'none'
+        $s->path = 'category';          // full | category | flat
+        $s->languages = "en = english";
+    }
+
+    public function app(AppSettings $s): void
+    {
+        $s->active = true;
+        $s->text = 'M';
+        $s->bg = '#1f2937';
+        $s->font = __DIR__ . '/Inter-Bold.ttf';   // nur im Code: Schrift der Buchstaben
+    }
+```
+
+Überschreibt die Klasse `scheme()` oder `app()`, ist der Bereich im Backend nur lesbar. Icons zeichnet GD mit FreeType; SVG als
+Quelle braucht Imagick (dessen eigener SVG-Renderer kennt keine Farbverläufe – dann ein PNG als Bild und das SVG als
+„SVG-Favicon“ wählen). Die Dateien liegen unter `data/addons/routes/icons/`.
 
 Weiterleitungen aus dem Code:
 

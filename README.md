@@ -17,6 +17,9 @@ Addresses, domains, SEO fields and `sitemap.xml` stay with yrewrite. routes adds
 | **IndexNow** | report changes to Bing, Yandex & co. (cronjob) |
 | **SEO & AI** | advice for editors with a score, per page and for the domain |
 | **One login** | log in to the backend once, logged in on all domains where it is switched on |
+| **URL scheme** | per domain: ending (`/`, `.html`, none), path (all categories, own category only, name only), own language segments, category → first article, spelling (ASCII/Unicode, replacements, maximum length); preview with collision check, old addresses redirect with 301 |
+| **App & icon** | per domain: favicon (ICO, SVG with dark mode), Apple touch icon, app icons (also maskable) from letters or a picture; theme-color light/dark; web app manifest per language with shortcuts; optional offline mode (service worker) |
+| **SEO & GEO** | large preview images (`max-image-preview:large`), language versions in the sitemap (hreflang, x-default), content signals in `robots.txt`, speculation rules (preload pages, by HTTP header), `/.well-known/security.txt` |
 
 With fluid plus, “SEO & AI”, shortlinks and switching the domain are also in the editor on the website.
 
@@ -53,6 +56,29 @@ final class MainDomain extends DomainDefinition
     }
 }
 ```
+
+URL scheme and app icon are under **URL scheme** and **App and icon**; in code in the same class:
+
+```php
+    public function scheme(SchemeSettings $s): void
+    {
+        $s->suffix = 'none';            // '' as yrewrite | '/' | '.html' | 'none'
+        $s->path = 'category';          // full | category | flat
+        $s->languages = "en = english";
+    }
+
+    public function app(AppSettings $s): void
+    {
+        $s->active = true;
+        $s->text = 'M';
+        $s->bg = '#1f2937';
+        $s->font = __DIR__ . '/Inter-Bold.ttf';   // code only: font of the letters
+    }
+```
+
+If the class overrides `scheme()` or `app()`, that section is read-only in the backend. GD with FreeType draws the icons; an
+SVG as source needs Imagick (its own SVG renderer knows no gradients – then choose a PNG as picture and the SVG as
+"SVG favicon"). The files are in `data/addons/routes/icons/`.
 
 Redirects from code:
 

@@ -45,6 +45,8 @@ final class Robots
                 . "\nUser-agent: " . implode("\nUser-agent: ", $bots) . "\nDisallow: /";
         }
 
+        $rules = ModernSeo::contentSignals($rules, $domain);
+
         return (string) Extension::dispatch(new RobotsTxt($rules . "\n\nSitemap: " . YRewrite::getFullPath('sitemap.xml') . "\n", $domain));
     }
 

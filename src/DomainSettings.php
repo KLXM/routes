@@ -44,6 +44,25 @@ final class DomainSettings
     #[Checkbox(new Translatable('routes_sso'), note: new Translatable('routes_sso_note'))]
     public bool $sso = false;
 
+    #[Checkbox(new Translatable('routes_rich_previews'), note: new Translatable('routes_rich_previews_note'))]
+    public bool $richPreviews = true;
+
+    #[Checkbox(new Translatable('routes_sitemap_languages'), note: new Translatable('routes_sitemap_languages_note'))]
+    public bool $sitemapLanguages = true;
+
+    #[Checkbox(new Translatable('routes_content_signals'), note: new Translatable('routes_content_signals_note'))]
+    public bool $contentSignals = true;
+
+    #[Choice(new Translatable('routes_speculation'), choices: [
+        '' => new Translatable('routes_speculation_off'),
+        'prefetch' => new Translatable('routes_speculation_prefetch'),
+        'prerender' => new Translatable('routes_speculation_prerender'),
+    ], note: new Translatable('routes_speculation_note'))]
+    public string $speculation = '';
+
+    #[Text(new Translatable('routes_security_contact'), note: new Translatable('routes_security_contact_note'), maxLength: 190)]
+    public string $securityContact = '';
+
     public function crawlers(): AiCrawlers
     {
         return AiCrawlers::tryFrom($this->ai) ?? AiCrawlers::Allow;
